@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
+import PasswordInput from "../PasswordInput";
 
 const url = `${process.env.REACT_APP_BACKEND_SERVER_URI}/user/signup`;
 
@@ -40,7 +41,7 @@ const Register = () => {
               name="username"
               placeholder="Enter username"
               onChange={handleChange}
-              className="w-full px-4 py-2 rounded-md bg-spotify-hover border border-spotify-hover text-white placeholder-spotify-muted focus:outline-none focus:border-white"
+              className="w-full px-4 py-2 rounded-md"
             />
           </div>
 
@@ -51,26 +52,17 @@ const Register = () => {
               name="email"
               placeholder="Enter email"
               onChange={handleChange}
-              className="w-full px-4 py-2 rounded-md bg-spotify-hover border border-spotify-hover text-white placeholder-spotify-muted focus:outline-none focus:border-white"
+              className="w-full px-4 py-2 rounded-md"
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-spotify-muted mb-1">Password</label>
-            <input
-              type="password"
-              name="password"
-              placeholder="Password"
-              onChange={handleChange}
-              className="w-full px-4 py-2 rounded-md bg-spotify-hover border border-spotify-hover text-white placeholder-spotify-muted focus:outline-none focus:border-white"
-            />
-          </div>
+          <PasswordInput autoComplete="new-password" onChange={handleChange} />
 
           {error && <p className="text-red-400 text-sm">{error}</p>}
 
           <button
             type="submit"
-            className="w-full py-3 rounded-full bg-spotify-green hover:bg-spotify-green-hover text-black font-bold transition-colors shadow-sm mt-2"
+            className="w-full py-3 mt-2"
           >
             Register
           </button>

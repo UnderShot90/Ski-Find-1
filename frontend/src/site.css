@@ -422,7 +422,9 @@ input {
     color: #4d5d52;
 }
 
-.site-auth-page input {
+/* Do not add Bootstrap's text-white to these inputs: it is !important and hides what is typed. */
+.site-auth-page input,
+.site-profile-page input {
     min-height: 45px;
     border: 1px solid #cbd5ca;
     border-radius: 3px;
@@ -430,7 +432,9 @@ input {
     color: #1e3026;
 }
 
-.site-auth-page input:focus {
+.site-auth-page input:focus,
+.site-profile-page input:focus {
+    outline: none;
     border-color: #627e4a;
     box-shadow: 0 0 0 3px rgba(112, 140, 79, 0.14);
 }
@@ -448,6 +452,77 @@ input {
 .site-account-page > div button:hover {
     background: #345b40;
     color: #fff;
+}
+
+.site-auth-page button:disabled,
+.site-account-page > div button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 70px;
+}
+
+.site-auth-page .password-field button {
+    position: absolute;
+    inset: 1px 1px 1px auto;
+    width: 62px;
+    background: transparent;
+    color: #35543a;
+    font-size: 13px;
+}
+
+.site-auth-page .password-field button:hover {
+    background: #edf2df;
+    color: #20362a;
+}
+
+.site-auth-page .auth-forgot-link {
+    display: inline-block;
+    color: #35543a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.auth-note {
+    margin: 0;
+    color: #4d5d52;
+    font-size: 14px;
+}
+
+.auth-error {
+    margin: 8px 0 0;
+    color: #a3321f;
+    font-size: 14px;
+}
+
+.profile-username {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.profile-username p {
+    margin: 0;
+}
+
+.profile-username button,
+.profile-username-actions button {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+.profile-username-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
 }
 
 .site-auth-page > div > p:last-child {

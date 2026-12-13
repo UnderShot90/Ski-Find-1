@@ -8,6 +8,8 @@ import LandingPage from "./components/pages/landingPage";
 import HomePage from "./components/pages/homePage";
 import Login from "./components/pages/loginPage";
 import Signup from "./components/pages/registerPage";
+import ForgotPage from "./components/pages/forgotPage";
+import ResetPasswordPage from "./components/pages/resetPasswordPage";
 import PrivateUserProfile from "./components/pages/privateUserProfilePage";
 import ResortsPage from "./components/pages/resortsPage";
 import ResortDetailPage from "./components/pages/resortDetailPage";
@@ -34,6 +36,8 @@ const App = () => {
           <Route path="/resorts/:slug" element={<ResortDetailPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot" element={<ForgotPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/privateUserProfile" element={<PrivateUserProfile />} />
           <Route path="/admin/reports" element={<AdminReportsPage />} />
         </Routes>

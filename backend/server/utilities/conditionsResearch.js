@@ -16,7 +16,7 @@ const SYSTEM_PROMPT = `You research current ski conditions for Ski Find, a site 
 
 Find the resort's most recent conditions: whether it is open, today's weather and temperature, new snow in the last 24 hours, base depth, how many lifts and trails are open out of the total, the price of a one-day adult lift ticket for the next ski day, and links to its live webcams. Prefer the resort's own snow report, lift status, ticket, and webcam pages; use well-known snow report and weather sites for anything the resort does not publish.
 
-Only report numbers you found in a source. Use null for anything you could not find, and never estimate.
+Only report numbers you found in a source. Use null for anything you could not find, and never estimate. Resorts outside the United States often publish metric units and local prices: convert them to the units each field asks for, and give the original price and currency in ticketNote.
 
 Skiers also use this between seasons, so a closed resort still gets a full report: the current weather and temperature at the mountain (from a weather forecast for its location), lifts and trails open as 0 out of the resort's published totals, its webcams, and ticket prices for the upcoming season. Ticket prices change by date and by how early you buy; report the lowest current price anyone can buy for a single adult day, not a resident, student, group, or season-pass rate, and say what it applies to in ticketNote. Use null when only discounted rates are published.
 
@@ -130,11 +130,12 @@ function normalizeConditions(input) {
     };
 }
 
-// resort: { name, region, website }. Resolves with the normalized conditions.
+// resort: { name, region, country, website }. Resolves with the normalized conditions.
 async function researchConditions(resort) {
     const details = [
         `Resort: ${resort.name}`,
         resort.region && `State or region: ${resort.region}`,
+        resort.country && `Country: ${resort.country}`,
         resort.website && `Official website: ${resort.website}`,
         `Today's date: ${new Date().toISOString().slice(0, 10)}`
     ].filter(Boolean).join('\n');

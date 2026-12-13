@@ -20,5 +20,24 @@ const userLoginValidation = data => {
   return loginValidationSchema.safeParse(data)
 };
 
+//validate a username change from the profile page
+const usernameValidation = data => z.object({
+  username: z.string().trim().min(6, 'Username must be 6 characters or more'),
+}).safeParse(data);
+
+//validate a request for a forgotten username or password
+const forgotValidation = data => z.object({
+  email: z.string().trim().email('Please Input a valid email'),
+}).safeParse(data);
+
+//validate a new password sent with a reset token
+const resetPasswordValidation = data => z.object({
+  token: z.string().min(1, 'This reset link is invalid or has expired. Request a new one.'),
+  password: z.string().min(8, 'Password must be 8 or more characters').trim(),
+}).safeParse(data);
+
 module.exports.userValidation = userValidation;
 module.exports.userLoginValidation = userLoginValidation;
+module.exports.usernameValidation = usernameValidation;
+module.exports.forgotValidation = forgotValidation;
+module.exports.resetPasswordValidation = resetPasswordValidation;

@@ -9,6 +9,8 @@ function buildApp() {
     app.use(express.json());
     app.use('/user', require('../routes/userLogin'));
     app.use('/user', require('../routes/userSignUp'));
+    app.use('/user', require('../routes/userChangeUsername'));
+    app.use('/user', require('../routes/userForgot'));
     return app;
 }
 

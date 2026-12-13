@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import getUserInfo from "../../utilities/decodeJwt";
-import { useSkillLevel } from "../../utilities/resortHooks";
+import { API_URL, useSkillLevel } from "../../utilities/resortHooks";
 import { SKILL_LEVELS, getSkillLevel } from "../../utilities/resorts";
 
 const PrivateUserProfile = () => {
@@ -10,6 +11,42 @@ const PrivateUserProfile = () => {
   const [skillLevel, setSkillLevel] = useSkillLevel();
   const selectedLevel = getSkillLevel(skillLevel);
   const navigate = useNavigate();
+  // The username being typed, or null when it is not being edited.
+  const [newUsername, setNewUsername] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [usernameError, setUsernameError] = useState("");
+
+  const closeUsernameForm = () => {
+    setNewUsername(null);
+    setUsernameError("");
+  };
+
+  const handleUsernameSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setUsernameError("");
+    try {
+      const { data } = await axios.patch(
+        `${API_URL}/user/username`,
+        { username: newUsername },
+        { headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` } }
+      );
+      localStorage.setItem("accessToken", data.accessToken);
+      setUser(getUserInfo());
+      closeUsernameForm();
+      // The navbar re-reads the username on navigation.
+      navigate("/privateUserProfile", { replace: true });
+    } catch (error) {
+      if (error.response?.status === 401) {
+        localStorage.removeItem("accessToken");
+        navigate("/login");
+        return;
+      }
+      setUsernameError(error.response?.data?.message || "Could not reach the server. Try again in a few minutes.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.clear();
@@ -46,8 +83,30 @@ const PrivateUserProfile = () => {
 
         <div className="bg-spotify-card rounded-xl p-5 text-left space-y-3">
           <div>
-            <p className="text-xs uppercase tracking-widest text-spotify-muted">Username</p>
-            <p className="text-white font-medium">{user.username}</p>
+            <label htmlFor="username" className="text-xs uppercase tracking-widest text-spotify-muted">Username</label>
+            {newUsername === null ? (
+              <div className="profile-username">
+                <p className="text-white font-medium break-all">{user.username}</p>
+                <button type="button" aria-label="Change username" onClick={() => setNewUsername(user.username)}>Change</button>
+              </div>
+            ) : (
+              <form onSubmit={handleUsernameSubmit}>
+                <input
+                  id="username"
+                  type="text"
+                  autoFocus
+                  autoComplete="username"
+                  value={newUsername}
+                  onChange={(e) => setNewUsername(e.target.value)}
+                  className="w-full px-4 py-2 rounded-md"
+                />
+                {usernameError && <p className="auth-error" role="alert">{usernameError}</p>}
+                <div className="profile-username-actions">
+                  <button type="submit" disabled={saving}>{saving ? "Saving…" : "Save"}</button>
+                  <button type="button" disabled={saving} onClick={closeUsernameForm}>Cancel</button>
+                </div>
+              </form>
+            )}
           </div>
           <div className="border-t border-spotify-hover pt-3">
             <p className="text-xs uppercase tracking-widest text-spotify-muted">Email</p>
@@ -77,7 +136,7 @@ const PrivateUserProfile = () => {
 
         <button
           onClick={() => setShowModal(true)}
-          className="w-full py-3 rounded-full bg-spotify-green hover:bg-spotify-green-hover text-black font-bold transition-colors shadow-sm"
+          className="w-full py-3"
         >
           Log Out
         </button>
@@ -92,13 +151,13 @@ const PrivateUserProfile = () => {
             <div className="flex gap-3">
               <button
                 onClick={() => setShowModal(false)}
-                className="flex-1 py-2 rounded-full border border-spotify-muted text-white hover:border-white transition-colors font-semibold"
+                className="flex-1 py-2"
               >
                 Cancel
               </button>
               <button
                 onClick={handleLogout}
-                className="flex-1 py-2 rounded-full bg-spotify-green hover:bg-spotify-green-hover text-black font-bold transition-colors"
+                className="flex-1 py-2"
               >
                 Log Out
               </button>

@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { API_URL } from '../utilities/resortHooks';
-import RESORT_CATALOG from '../data/resortCatalog';
+import { API_URL, useResortDirectory } from '../utilities/resortHooks';
 
 // ---------------------------------------------------------------------------
-// Admin panel that refreshes AI conditions for every catalog resort at once,
+// Admin panel that refreshes AI conditions for every resort in the directory,
 // so the directory has data to sort by. The backend skips reports that are
 // still fresh and runs the rest in the background; this polls its progress.
 // ---------------------------------------------------------------------------
 const POLL_MS = 5000;
 
 const AdminConditionsRefresh = ({ token }) => {
+    const { resorts: directory, loading, notice } = useResortDirectory();
     const [job, setJob] = useState(null);
     const [starting, setStarting] = useState(false);
     const [error, setError] = useState('');
@@ -33,7 +33,7 @@ const AdminConditionsRefresh = ({ token }) => {
         setStarting(true);
         setError('');
         try {
-            const resorts = RESORT_CATALOG.map(({ slug, name, region, website }) => ({ slug, name, region, website }));
+            const resorts = directory.map(({ slug, name, region, country, website }) => ({ slug, name, region, country, website }));
             const response = await axios.post(`${API_URL}/conditions/refresh`, { resorts }, { headers });
             setJob(response.data);
         } catch (requestError) {
@@ -46,11 +46,12 @@ const AdminConditionsRefresh = ({ token }) => {
     return (
         <section className="resort-panel admin-conditions" aria-labelledby="admin-conditions-title">
             <p className="resorts-eyebrow">Live conditions</p>
-            <h2 id="admin-conditions-title">Refresh every catalog resort</h2>
+            <h2 id="admin-conditions-title">Refresh every resort</h2>
             <p className="resort-panel-note">
-                Looks up today's conditions with Claude for all {RESORT_CATALOG.length} East Coast catalog resorts so the directory can sort by snow, lifts, trails, ticket price, and temperature.
+                Looks up today's conditions with Claude for all {directory.length} resorts in the directory so the directory can sort by snow, lifts, trails, ticket price, and temperature.
                 Reports that are still fresh are skipped. Each lookup is a paid Anthropic API call and counts toward the daily limit.
             </p>
+            {notice && <p className="resort-panel-note" role="status">{notice}</p>}
 
             {job?.startedAt && (
                 <p className="resort-panel-note" role="status">
@@ -58,15 +59,15 @@ const AdminConditionsRefresh = ({ token }) => {
                     {job.done} of {job.total} updated
                     {job.failed > 0 && `, ${job.failed} failed`}
                     {job.alreadyFresh > 0 && `, ${job.alreadyFresh} already fresh`}
-                    {job.limitReached && '. Stopped at the daily lookup limit'}
+                    {job.limitReached && '. Stopped at the daily lookup limit; run it again tomorrow to continue with the rest'}
                     .
                 </p>
             )}
             {error && <p className="resort-panel-note resort-comment-error" role="alert">{error}</p>}
 
             <div className="admin-report-actions">
-                <button type="button" className="resort-save" onClick={startRefresh} disabled={starting || running}>
-                    {running ? 'Refreshing…' : starting ? 'Starting…' : 'Refresh conditions'}
+                <button type="button" className="resort-save" onClick={startRefresh} disabled={loading || starting || running}>
+                    {running ? 'Refreshing…' : starting ? 'Starting…' : loading ? 'Loading resorts…' : 'Refresh conditions'}
                 </button>
             </div>
         </section>

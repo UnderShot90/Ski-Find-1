@@ -37,7 +37,7 @@ const HomePage = () => {
             <div className="dashboard-shell">
                 <header className="dashboard-heading">
                     <div>
-                        <p className="dashboard-kicker">Ski Find / Home</p>
+                        <p className="dashboard-kicker">Ski Find / Saved resorts</p>
                         <h1>{user ? `Welcome back, ${user.username}.` : 'Plan your next mountain day.'}</h1>
                         <p className="dashboard-summary">Find a resort, check its conditions, and keep your next trip moving.</p>
                     </div>

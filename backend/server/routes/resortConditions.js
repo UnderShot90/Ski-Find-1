@@ -19,7 +19,7 @@ const router = express.Router();
 const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
 const CACHE_MS = (Number(process.env.CONDITIONS_CACHE_HOURS) || 6) * 60 * 60 * 1000;
 const DAILY_LIMIT = Number(process.env.AI_DAILY_CONDITIONS_LIMIT) || 150;
-const MAX_BULK_RESORTS = 100;
+const MAX_BULK_RESORTS = 1000;
 const BULK_CONCURRENCY = 3;
 const FIELDS = '-_id -__v -createdAt -model';
 
@@ -47,7 +47,7 @@ function cleanResort(body) {
     const name = cleanText(body?.name, 100);
     const website = cleanText(body?.website, 200);
     if (!name) return null;
-    return { slug, name, region: cleanText(body?.region, 60), website: /^https?:\/\//.test(website) ? website : '' };
+    return { slug, name, region: cleanText(body?.region, 60), country: cleanText(body?.country, 60), website: /^https?:\/\//.test(website) ? website : '' };
 }
 
 const isFresh = (report) => Boolean(report) && Date.now() - new Date(report.updatedAt).getTime() < CACHE_MS;
@@ -114,7 +114,12 @@ router.post('/refresh', requireAuth, requireAdmin, async (req, res) => {
         return res.status(500).json({ message: 'Unable to start the refresh.' });
     }
     const freshSlugs = new Set(existing.filter(isFresh).map((report) => report.resortSlug));
-    const queue = resorts.filter((resort) => !freshSlugs.has(resort.slug));
+    // Never-researched resorts first, then the oldest reports, so runs cut short by
+    // the daily limit still reach every resort eventually.
+    const lastUpdated = new Map(existing.map((report) => [report.resortSlug, new Date(report.updatedAt).getTime()]));
+    const queue = resorts
+        .filter((resort) => !freshSlugs.has(resort.slug))
+        .sort((first, second) => (lastUpdated.get(first.slug) || 0) - (lastUpdated.get(second.slug) || 0));
 
     const job = {
         running: true,

@@ -261,10 +261,10 @@ export function useConditions() {
         setRefreshing(resort.slug);
         setRefreshError('');
         try {
-            const { slug, name, region, website } = resort;
+            const { slug, name, region, country, website } = resort;
             const response = await axios.post(
                 `${API_URL}/conditions/${encodeURIComponent(slug)}`,
-                { name, region, website },
+                { name, region, country, website },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
             setConditionsBySlug((current) => ({ ...current, [slug]: response.data }));

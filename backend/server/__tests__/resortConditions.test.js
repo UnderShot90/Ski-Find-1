@@ -89,11 +89,11 @@ describe('resort conditions routes', () => {
         const response = await request(app)
             .post('/conditions/Killington')
             .set('Authorization', token)
-            .send({ name: 'Killington', region: 'VT', website: 'javascript:alert(1)' });
+            .send({ name: 'Killington', region: 'VT', country: 'US', website: 'javascript:alert(1)' });
 
         expect(response.status).toBe(201);
         expect(response.body.stale).toBe(false);
-        expect(conditionsResearch.researchConditions).toHaveBeenCalledWith({ slug: 'killington', name: 'Killington', region: 'VT', website: '' });
+        expect(conditionsResearch.researchConditions).toHaveBeenCalledWith({ slug: 'killington', name: 'Killington', region: 'VT', country: 'US', website: '' });
         expect(ResortConditions.findOneAndReplace.mock.calls[0][1]).toMatchObject({ ...REPORT, resortSlug: 'killington' });
     });
 
@@ -154,6 +154,25 @@ describe('resort conditions routes', () => {
 
             const status = await request(app).get('/conditions/refresh').set('Authorization', token);
             expect(status.body).toMatchObject({ running: false, done: 1, failed: 0 });
+        });
+
+        test('takes the whole directory, starting with resorts that have no report, then the oldest', async () => {
+            userModel.findById.mockReturnValue({ select: jest.fn().mockResolvedValue({ isAdmin: true }) });
+            const others = Array.from({ length: 200 }, (_, index) => ({ slug: `resort-${index}`, name: `Resort ${index}` }));
+            ResortConditions.find.mockReturnValue(query([
+                ...others.map(({ slug }) => ({ resortSlug: slug, updatedAt: hoursAgo(7) })),
+                { resortSlug: 'killington', updatedAt: hoursAgo(12) },
+                { resortSlug: 'stowe', updatedAt: hoursAgo(48) }
+            ]));
+            // Left pending, so only the first few lookups start.
+            conditionsResearch.researchConditions.mockReturnValue(new Promise(() => {}));
+            const directory = [...others, ...resorts.slice(0, 2), { slug: 'zermatt', name: 'Zermatt', country: 'CH' }];
+
+            const response = await request(app).post('/conditions/refresh').set('Authorization', token).send({ resorts: directory });
+
+            expect(response.body.total).toBe(203);
+            const started = conditionsResearch.researchConditions.mock.calls.map(([resort]) => resort.slug);
+            expect(started).toEqual(['zermatt', 'stowe', 'killington']);
         });
     });
 });
