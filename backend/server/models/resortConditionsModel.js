@@ -19,9 +19,6 @@ const resortConditionsSchema = new mongoose.Schema({
     operatingStatus: { type: String, enum: ['open', 'closed', 'unknown'], default: 'unknown' },
     reportDate: String,
     // Any of these is null when Claude could not find it.
-    tempF: Number,
-    weatherSummary: String,
-    forecast: String,
     newSnowIn: Number,
     baseDepthIn: Number,
     liftsOpen: Number,

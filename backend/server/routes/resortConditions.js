@@ -18,7 +18,7 @@ const { OUT_OF_CREDITS_MESSAGE, isOutOfCredits } = require('../utilities/aiCredi
 // ---------------------------------------------------------------------------
 const router = express.Router();
 const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
-const CACHE_MS = (Number(process.env.CONDITIONS_CACHE_HOURS) || 6) * 60 * 60 * 1000;
+const CACHE_MS = (Number(process.env.CONDITIONS_CACHE_HOURS) || 24) * 60 * 60 * 1000;
 const DAILY_LIMIT = Number(process.env.AI_DAILY_CONDITIONS_LIMIT) || 150;
 const MAX_BULK_RESORTS = 1000;
 const BULK_CONCURRENCY = 3;

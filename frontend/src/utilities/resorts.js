@@ -356,12 +356,14 @@ export function parseWeather(item) {
 
 // Adds live weather ({ [slug]: weather }) to AI reports ({ [slug]: report }).
 // The weather is current, so it replaces the report's. The exception is snowfall
-// in a fresh report: the resort measured that, while the weather is a model.
-export function withWeather(reports, weatherBySlug) {
+// in a report from the last 6 hours: the resort measured that, while the weather
+// is a model.
+export function withWeather(reports, weatherBySlug, now = Date.now()) {
     const merged = { ...reports };
     Object.entries(weatherBySlug).forEach(([slug, weather]) => {
         const report = reports[slug]?.found ? reports[slug] : {};
-        const measuredSnow = !report.stale && Number.isFinite(report.newSnowIn);
+        const isRecent = now - new Date(report.updatedAt).getTime() < 6 * 60 * 60 * 1000;
+        const measuredSnow = isRecent && Number.isFinite(report.newSnowIn);
         merged[slug] = { ...report, ...weather, newSnowIn: measuredSnow ? report.newSnowIn : weather.newSnowIn, found: true };
     });
     return merged;

@@ -8,7 +8,7 @@ const Anthropic = require('@anthropic-ai/sdk');
 // actually run; its strict schema just guarantees the answer comes back as
 // clean JSON.
 // ---------------------------------------------------------------------------
-const MODEL = 'claude-opus-5-5';
+const MODEL = 'claude-haiku-5-5';
 const MAX_REQUESTS = 4;
 
 const SYSTEM_PROMPT = `You research ski resorts for Ski Find, a site that helps skiers pick a mountain that suits their ability.
@@ -79,14 +79,14 @@ async function researchTerrain(resort) {
     const messages = [{ role: 'user', content: details }];
 
     for (let request = 0; request < MAX_REQUESTS; request += 1) {
-        const response = await getClient().beta.messages.create({
+        const response = await getClient().messages.create({
             model: MODEL,
             max_tokens: 16000,
-            // If a safety classifier declines, the API retries on its recommended fallback model.
-            betas: ['server-side-fallback-2026-07-01'],
-            fallbacks: 'default',
             output_config: { effort: 'medium' },
-            system: SYSTEM_PROMPT,
+            // Cached for 5 minutes at a lower price: the instructions are shared by every resort,
+            // and the search results are reread at each step of one lookup.
+            cache_control: { type: 'ephemeral' },
+            system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
             tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 5 }, REPORT_TOOL],
             messages
         });

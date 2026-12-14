@@ -222,17 +222,18 @@ describe('live weather', () => {
     });
 
     test('gives every resort weather and keeps what only the AI report knows', () => {
+        const now = Date.parse('2026-01-15T18:00:00Z');
         const merged = withWeather({
-            stowe: { found: true, stale: true, tempF: 60, newSnowIn: 7, liftsOpen: 4 },
-            okemo: { found: true, stale: false, tempF: 60, newSnowIn: 7, liftsOpen: 5 },
+            stowe: { found: true, updatedAt: '2026-01-15T08:00:00Z', tempF: 60, newSnowIn: 7, liftsOpen: 4 },
+            okemo: { found: true, updatedAt: '2026-01-15T16:00:00Z', tempF: 60, newSnowIn: 7, liftsOpen: 5 },
             vail: { found: false },
             loon: { found: true, stale: true, tempF: 12 }
-        }, { stowe: weather, okemo: weather, vail: weather, zermatt: weather });
+        }, { stowe: weather, okemo: weather, vail: weather, zermatt: weather }, now);
 
         expect(merged.zermatt).toMatchObject({ found: true, tempF: 26.1, newSnowIn: 1.5 });
         expect(merged.vail).toMatchObject({ found: true, tempF: 26.1 });
         expect(merged.stowe).toMatchObject({ tempF: 26.1, newSnowIn: 1.5, liftsOpen: 4 });
-        // A fresh report's snowfall was measured at the resort, so it beats the weather model.
+        // A recent report's snowfall was measured at the resort, so it beats the weather model.
         expect(merged.okemo).toMatchObject({ tempF: 26.1, newSnowIn: 7, liftsOpen: 5 });
         // No weather for this one, so its report is left alone.
         expect(merged.loon).toEqual({ found: true, stale: true, tempF: 12 });

@@ -74,7 +74,7 @@ The **Live conditions** panel on each resort page starts with free live weather 
 - If the Anthropic account runs out of credits, lookups stop and the page and admin panel say so. Add credits under Billing in the Claude Console, then refresh again.
 - Each lookup is a paid API call. Optional settings in `backend/server/.env`:
   ```
-  CONDITIONS_CACHE_HOURS=6          # how long a report is reused (default 6)
+  CONDITIONS_CACHE_HOURS=24         # how long a report is reused (default 24)
   AI_DAILY_CONDITIONS_LIMIT=150     # max new lookups per day across all users (default 150)
   ```
 

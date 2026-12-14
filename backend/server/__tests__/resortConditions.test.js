@@ -88,7 +88,7 @@ describe('resort conditions routes', () => {
     });
 
     test('researches a stale report and replaces it', async () => {
-        ResortConditions.findOne.mockReturnValue(query({ resortSlug: 'killington', ...REPORT, updatedAt: hoursAgo(12) }));
+        ResortConditions.findOne.mockReturnValue(query({ resortSlug: 'killington', ...REPORT, updatedAt: hoursAgo(25) }));
         conditionsResearch.researchConditions.mockResolvedValue(REPORT);
         ResortConditions.findOneAndReplace.mockResolvedValue({ resortSlug: 'killington', ...REPORT, updatedAt: new Date().toISOString() });
 
@@ -190,8 +190,8 @@ describe('resort conditions routes', () => {
             userModel.findById.mockReturnValue({ select: jest.fn().mockResolvedValue({ isAdmin: true }) });
             const others = Array.from({ length: 200 }, (_, index) => ({ slug: `resort-${index}`, name: `Resort ${index}` }));
             ResortConditions.find.mockReturnValue(query([
-                ...others.map(({ slug }) => ({ resortSlug: slug, updatedAt: hoursAgo(7) })),
-                { resortSlug: 'killington', updatedAt: hoursAgo(12) },
+                ...others.map(({ slug }) => ({ resortSlug: slug, updatedAt: hoursAgo(25) })),
+                { resortSlug: 'killington', updatedAt: hoursAgo(36) },
                 { resortSlug: 'stowe', updatedAt: hoursAgo(48) }
             ]));
             // Left pending, so only the first few lookups start.
@@ -215,9 +215,6 @@ describe('normalizeConditions', () => {
             found: true,
             operatingStatus: 'open',
             reportDate: '2026-01-15',
-            tempF: 18.26,
-            weatherSummary: ' Light snow ',
-            forecast: '',
             newSnowIn: -3,
             baseDepthIn: 40,
             liftsOpen: 25,
@@ -233,8 +230,6 @@ describe('normalizeConditions', () => {
 
         expect(conditions).toMatchObject({
             found: true,
-            tempF: 18.3,
-            weatherSummary: 'Light snow',
             newSnowIn: null,
             baseDepthIn: 40,
             // More lifts open than exist is a bad reading, so both are dropped.
@@ -249,6 +244,6 @@ describe('normalizeConditions', () => {
     });
 
     test('returns found: false when nothing was found', () => {
-        expect(normalizeConditions({ found: false, tempF: 20 })).toEqual({ found: false });
+        expect(normalizeConditions({ found: false, newSnowIn: 20 })).toEqual({ found: false });
     });
 });
