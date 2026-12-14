@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 import getUserInfo from '../utilities/decodeJwt';
 import { API_URL } from '../utilities/resortHooks';
+import Avatar from './Avatar';
 
 // ---------------------------------------------------------------------------
 // Comment thread for one resort page.
@@ -169,7 +170,7 @@ const ResortComments = ({ slug, resortName }) => {
                 {comments.map((comment) => (
                     <li key={comment._id}>
                         <div className="resort-comment-meta">
-                            <span className="resort-comment-avatar" aria-hidden="true">{comment.username.charAt(0).toUpperCase()}</span>
+                            <Avatar userId={comment.userId} className="resort-comment-avatar">{comment.username.charAt(0).toUpperCase()}</Avatar>
                             <strong>{comment.username}</strong>
                             <time dateTime={comment.createdAt}>{formatDate(comment.createdAt)}</time>
                             {user && user.id === comment.userId && (

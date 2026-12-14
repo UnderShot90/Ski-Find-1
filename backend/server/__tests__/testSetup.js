@@ -11,6 +11,7 @@ function buildApp() {
     app.use('/user', require('../routes/userSignUp'));
     app.use('/user', require('../routes/userChangeUsername'));
     app.use('/user', require('../routes/userForgot'));
+    app.use('/user', require('../routes/userAvatar'));
     return app;
 }
 

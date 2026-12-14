@@ -576,12 +576,63 @@ input {
     box-shadow: 0 24px 70px rgba(7, 22, 15, 0.22);
 }
 
-.site-profile-page .max-w-sm > div:first-child {
-    width: 76px;
-    height: 76px;
+.avatar {
+    position: relative;
+    overflow: hidden;
+}
+
+.avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
     background: #d8e89a;
     color: #24372a;
-    box-shadow: none;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.avatar-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.avatar-actions button,
+.avatar-actions .avatar-upload {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+.avatar-upload {
+    position: relative;
+    border-radius: 3px;
+    background: #234333;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.avatar-upload:hover {
+    background: #345b40;
+}
+
+.avatar-upload:focus-within {
+    outline: 3px solid #a9c26b;
+    outline-offset: 2px;
 }
 
 .site-profile-page .bg-spotify-card {

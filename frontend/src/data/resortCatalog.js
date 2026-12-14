@@ -27,6 +27,7 @@
 // States treated as "East Coast" for the default directory view.
 export const EAST_COAST_REGIONS = ['ME', 'NH', 'VT', 'MA', 'CT', 'RI', 'NY', 'NJ', 'PA', 'MD', 'WV', 'VA', 'NC'];
 
+// US states and Canadian provinces that have resorts.
 export const REGION_NAMES = {
     ME: 'Maine',
     NH: 'New Hampshire',
@@ -40,7 +41,24 @@ export const REGION_NAMES = {
     MD: 'Maryland',
     WV: 'West Virginia',
     VA: 'Virginia',
-    NC: 'North Carolina'
+    NC: 'North Carolina',
+    AK: 'Alaska',
+    CA: 'California',
+    CO: 'Colorado',
+    ID: 'Idaho',
+    MI: 'Michigan',
+    MT: 'Montana',
+    NV: 'Nevada',
+    NM: 'New Mexico',
+    OR: 'Oregon',
+    UT: 'Utah',
+    WA: 'Washington',
+    WI: 'Wisconsin',
+    WY: 'Wyoming',
+    AB: 'Alberta',
+    BC: 'British Columbia',
+    ON: 'Ontario',
+    QC: 'Quebec'
 };
 
 const RESORT_CATALOG = [
@@ -133,7 +151,7 @@ const RESORT_CATALOG = [
     },
     {
         slug: 'brettonwoods', name: 'Bretton Woods', region: 'NH', country: 'US',
-        latitude: 44.077122, longitude: -71.340408, website: 'https://www.brettonwoods.com',
+        latitude: 44.25972, longitude: -71.46222, website: 'https://www.brettonwoods.com',
         summitFt: 3100, verticalFt: 1500, trails: 62, lifts: 10,
         description: 'New Hampshire\'s largest ski area, with views of Mount Washington and the Omni Mount Washington Hotel.'
     },
@@ -145,7 +163,7 @@ const RESORT_CATALOG = [
     },
     {
         slug: 'attitash', name: 'Attitash', region: 'NH', country: 'US',
-        latitude: 44.077778, longitude: -71.282776, website: 'https://www.attitash.com',
+        latitude: 44.08222, longitude: -71.22972, website: 'https://www.attitash.com',
         summitFt: 2350, verticalFt: 1750, trails: 68, lifts: 9,
         description: 'Two peaks, Attitash and Bear Peak, in the Mount Washington Valley near North Conway.'
     },

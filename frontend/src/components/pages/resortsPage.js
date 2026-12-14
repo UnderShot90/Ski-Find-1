@@ -134,7 +134,7 @@ const ResortsPage = () => {
                             type="search"
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search name or state"
+                            placeholder="Search name, state, or country"
                         />
                     </label>
                     {scope === 'east' && (

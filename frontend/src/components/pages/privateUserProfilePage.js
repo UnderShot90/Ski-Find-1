@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import getUserInfo from "../../utilities/decodeJwt";
+import AvatarPicker from "../AvatarPicker";
 import { API_URL, useSkillLevel } from "../../utilities/resortHooks";
 import { SKILL_LEVELS, getSkillLevel } from "../../utilities/resorts";
 
@@ -71,9 +72,7 @@ const PrivateUserProfile = () => {
     <main className="site-account-page site-profile-page">
       <div className="w-full max-w-sm text-center space-y-6">
 
-        <div className="mx-auto w-24 h-24 rounded-full bg-spotify-green flex items-center justify-center text-black text-3xl font-bold shadow-lg">
-          {initials}
-        </div>
+        <AvatarPicker userId={user.id}>{initials}</AvatarPicker>
 
         <div>
           <p className="auth-kicker">Mountain profile</p>

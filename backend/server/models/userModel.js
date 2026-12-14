@@ -16,6 +16,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       type: String,
     },
+    // A small JPEG profile photo. Left out of queries unless asked for by name.
+    avatar: {
+      type: Buffer,
+      select: false,
+    },
     // Admins can review reported comments. Granted with scripts/makeAdmin.js.
     isAdmin: {
       type: Boolean,

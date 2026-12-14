@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import getUserInfo from '../../utilities/decodeJwt';
+import { formatLocation } from '../../utilities/resorts';
 
 const API_URL = process.env.REACT_APP_BACKEND_SERVER_URI || 'http://localhost:8081';
 
@@ -87,7 +88,7 @@ const HomePage = () => {
                                     <span className="saved-resort-mark" aria-hidden="true">S</span>
                                     <span className="saved-resort-info">
                                         <strong>{resort.name}</strong>
-                                        <small>{[resort.region, resort.country].filter(Boolean).join(' / ') || 'Location unavailable'}</small>
+                                        <small>{formatLocation(resort, ' / ')}</small>
                                     </span>
                                     <span className="dashboard-tool-arrow" aria-hidden="true">↗</span>
                                 </Link>

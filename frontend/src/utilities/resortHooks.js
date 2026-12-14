@@ -5,22 +5,15 @@ import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { extractResorts, mergeResorts, normalizeResort } from './resorts';
 import getUserInfo from './decodeJwt';
+// The API's full resort list as of 2026-12-13, used until the live one loads and
+// whenever it cannot (its daily request quota is small).
+import RESORT_SNAPSHOT from '../data/resortSnapshot.json';
 
 export const API_URL = process.env.REACT_APP_BACKEND_SERVER_URI || 'http://localhost:8081';
-const LIVE_CACHE_KEY = 'skiFindResortDirectory';
 
 // One request per browser session: moving between the directory and resort
 // pages reuses the same promise instead of calling the backend again.
 let directoryRequest = null;
-
-function readCachedDirectory() {
-    try {
-        const cached = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || 'null');
-        return Array.isArray(cached) && cached.length ? cached : null;
-    } catch (error) {
-        return null;
-    }
-}
 
 function loadLiveDirectory() {
     if (!directoryRequest) {
@@ -28,22 +21,14 @@ function loadLiveDirectory() {
             .then((response) => {
                 const live = extractResorts(response.data).map(normalizeResort).filter(Boolean);
                 if (!live.length) throw new Error('Empty resort list');
-                try {
-                    localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(live));
-                } catch (error) {
-                    // Storage full or blocked; the list still works for this visit.
-                }
                 return { live, notice: '' };
             })
             .catch(() => {
                 // Allow a retry on the next page load.
                 directoryRequest = null;
-                const cached = readCachedDirectory();
                 return {
-                    live: cached,
-                    notice: cached
-                        ? 'The live resort feed is unavailable, so some resorts are from your last visit.'
-                        : 'The live resort feed is unavailable. Showing the built-in East Coast directory.'
+                    live: RESORT_SNAPSHOT,
+                    notice: 'The live resort feed is unavailable. Showing our saved list of resorts.'
                 };
             });
     }
@@ -51,10 +36,10 @@ function loadLiveDirectory() {
 }
 
 // Returns the merged resort directory: curated catalog plus the live API list.
-// The catalog renders instantly; live resorts are added when they arrive.
+// The saved list renders instantly; the live one replaces it when it arrives.
 export function useResortDirectory() {
     const [state, setState] = useState(() => ({
-        resorts: mergeResorts(readCachedDirectory()),
+        resorts: mergeResorts(RESORT_SNAPSHOT),
         loading: true,
         notice: ''
     }));

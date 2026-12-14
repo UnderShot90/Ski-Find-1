@@ -1,4 +1,5 @@
 import RESORT_CATALOG from '../data/resortCatalog';
+import RESORT_SNAPSHOT from '../data/resortSnapshot.json';
 import { formatLocation, formatOpenCount, getDifficulty, isEastCoast, mergeResorts, normalizeResort, parseConditions, recommendForSkill, skillFit, sortByConditions, timeAgo, withTerrain } from './resorts';
 
 describe('mergeResorts', () => {
@@ -46,9 +47,38 @@ test('normalizeResort reads the API location object', () => {
         .toEqual({ slug: 'jay-peak', name: 'Jay Peak', country: 'US', region: 'VT', latitude: 44.9, longitude: -72.5 });
 });
 
-test('formatLocation spells out East Coast states', () => {
+test('normalizeResort corrects known mistakes in the feed', () => {
+    const catedral = normalizeResort({ slug: 'catedral', name: 'Catedral', country: 'IL', location: { latitude: -71.45, longitude: -41.18 } });
+
+    expect(catedral).toMatchObject({ country: 'AR', latitude: -41.183, longitude: -71.45 });
+});
+
+test('formatLocation spells out states, provinces, and countries', () => {
     expect(formatLocation({ region: 'VT', country: 'US' })).toBe('Vermont');
-    expect(formatLocation({ region: 'BC', country: 'CA' })).toBe('BC, CA');
+    expect(formatLocation({ region: 'BC', country: 'CA' })).toBe('British Columbia, Canada');
+    expect(formatLocation({ region: '7', country: 'AT' })).toBe('Austria');
+    // TN is Trento here, not Tennessee.
+    expect(formatLocation({ region: 'TN', country: 'IT' })).toBe('Italy');
+    expect(formatLocation({ region: 'AZ', country: 'US' })).toBe('AZ, United States');
+    expect(formatLocation({ region: 'Tyrol', country: 'Austria' })).toBe('Tyrol, Austria');
+    expect(formatLocation({ region: '', country: '' })).toBe('Location unavailable');
+});
+
+test('every resort in the saved list has a readable location and is on the right continent', () => {
+    // Rough [south, north, west, east] limits per country.
+    const bounds = {
+        US: [31, 72, -170, -66], CA: [42, 70, -141, -52], IT: [36, 47.5, 6, 19], FR: [41, 51.5, -5, 10], CH: [45, 48, 5, 11], AT: [46, 49.1, 9, 17.5],
+        ES: [36, 44, -10, 4], AU: [-44, -10, 112, 154], NZ: [-48, -34, 166, 179], JP: [24, 46, 122, 146], AR: [-55.5, -21, -74, -53]
+    };
+    const resorts = mergeResorts(RESORT_SNAPSHOT);
+    expect(resorts.length).toBeGreaterThan(180);
+
+    const wrong = resorts.filter(({ country, latitude, longitude }) => {
+        const [south, north, west, east] = bounds[country] || [];
+        return !(latitude > south && latitude < north && longitude > west && longitude < east);
+    });
+    expect(wrong.map((resort) => resort.slug)).toEqual([]);
+    expect(resorts.map((resort) => formatLocation(resort)).filter((label) => /\b[A-Z0-9]{1,3}\b/.test(label))).toEqual([]);
 });
 
 test('parseConditions extracts lift counts, lifts, and the report link', () => {

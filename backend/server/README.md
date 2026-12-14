@@ -42,6 +42,12 @@ Without these the form explains that account emails are not set up; the rest of 
 - `POST http://localhost:8081/user/reset-password` takes `{ "token", "password" }`.
 - `PATCH http://localhost:8081/user/username` (requires `Authorization: Bearer <accessToken>`) takes `{ "username" }`, also updates the name on the user's comments, and returns a new `accessToken`.
 
+### Profile photos
+Users add a photo from their profile page. The browser crops and shrinks it to a small JPEG, which is stored on the user in MongoDB and shown next to their comments.
+
+- `PUT http://localhost:8081/user/avatar` (requires `Authorization: Bearer <accessToken>`) takes the JPEG itself as the body, up to 100 KB. `DELETE` removes it.
+- `GET http://localhost:8081/user/:id/avatar` returns the photo, or 404 if the user has none.
+
 ### AI trail breakdowns (Anthropic)
 Resort pages rate each mountain's difficulty from its vertical drop and, when known, its mix of green, blue, and black trails. If a resort's trail mix isn't in the catalog, a signed-in user can click **Look up trail breakdown with AI**: the backend asks Claude to search the web for the resort's published trail stats, then stores the answer in MongoDB (`resortterrains` collection) so each resort is looked up only once.
 

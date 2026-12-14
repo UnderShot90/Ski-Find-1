@@ -22,13 +22,31 @@ export function extractResorts(payload) {
     return Object.values(payload).filter((item) => item && typeof item === 'object');
 }
 
+// Corrections for mistakes in the ski API's data, by slug: wrong countries,
+// swapped or misplaced coordinates, and missing states.
+const FEED_FIXES = {
+    'big-bear': { region: 'CA', latitude: 34.2267, longitude: -116.8602 },
+    'snow-summit': { region: 'CA', latitude: 34.2286, longitude: -116.8911 },
+    stevens: { latitude: 47.74472, longitude: -121.08889 },
+    schweitzer: { latitude: 48.367, longitude: -116.623 },
+    whitefish: { region: 'MT' },
+    tremblant: { region: 'QC' },
+    soelden: { latitude: 46.9702, longitude: 11.0092 },
+    catedral: { country: 'AR', latitude: -41.183, longitude: -71.45 },
+    'campo-felice': { country: 'IT' },
+    folgaria: { country: 'IT' },
+    forni: { country: 'IT' },
+    'monte-amiata': { country: 'IT' },
+    'monte-bondone': { country: 'IT' }
+};
+
 // Converts one raw API resort into the shape the UI uses:
 // { slug, name, country, region, latitude, longitude }
 export function normalizeResort(source) {
     const name = source.name || source.resortName || source.title || source.resort;
     if (typeof name !== 'string' || !name.trim()) return null;
 
-    const slug = source.slug || source.id || slugify(name);
+    const slug = String(source.slug || source.id || slugify(name)).toLowerCase();
     const country = typeof source.country === 'object' ? source.country?.name : source.country;
     const region = typeof source.region === 'object' ? source.region?.name : source.region;
     const coordinates = source.coordinates || source.location || {};
@@ -40,12 +58,13 @@ export function normalizeResort(source) {
     }
 
     return {
-        slug: String(slug).toLowerCase(),
+        slug,
         name: name.trim(),
         country: typeof country === 'string' ? country : '',
         region: typeof region === 'string' ? region : (source.state || source.province || ''),
         latitude: Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 ? latitude : null,
-        longitude: Number.isFinite(longitude) && longitude >= -180 && longitude <= 180 ? longitude : null
+        longitude: Number.isFinite(longitude) && longitude >= -180 && longitude <= 180 ? longitude : null,
+        ...FEED_FIXES[slug]
     };
 }
 
@@ -88,10 +107,25 @@ export function hasCoordinates(resort) {
     return Number.isFinite(resort.latitude) && Number.isFinite(resort.longitude);
 }
 
-// "Stowe, Vermont" style label; falls back to whatever region/country exist.
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
+
+// "AT" -> "Austria". Anything that is not a country code is returned as it is.
+function countryName(country) {
+    try {
+        return countryNames.of(country);
+    } catch (error) {
+        return country;
+    }
+}
+
+// "Vermont", "British Columbia, Canada", or "Austria" style label; falls back
+// to whatever region/country exist.
 export function formatLocation(resort, separator = ', ') {
-    const region = REGION_NAMES[resort.region] || resort.region;
-    const country = resort.country === 'US' && REGION_NAMES[resort.region] ? '' : resort.country;
+    const isNorthAmerica = ['US', 'CA'].includes(resort.country);
+    // Elsewhere the API's regions are bare codes like "7" or "ARA" that mean little to a visitor.
+    const isBareCode = resort.country && !isNorthAmerica && /^[A-Z0-9]{1,3}$/.test(resort.region);
+    const region = isBareCode ? '' : REGION_NAMES[resort.region] || resort.region;
+    const country = resort.country === 'US' && REGION_NAMES[resort.region] ? '' : countryName(resort.country);
     return [region, country].filter(Boolean).join(separator) || 'Location unavailable';
 }
 

@@ -5,6 +5,7 @@ import getUserInfo from '../../utilities/decodeJwt';
 import { API_URL } from '../../utilities/resortHooks';
 import { REPORT_REASONS } from '../ResortComments';
 import AdminConditionsRefresh from '../AdminConditionsRefresh';
+import Avatar from '../Avatar';
 import RESORT_CATALOG from '../../data/resortCatalog';
 import '../../css/resorts.css';
 
@@ -135,7 +136,7 @@ const AdminReportsPage = () => {
                                 </div>
 
                                 <div className="resort-comment-meta">
-                                    <span className="resort-comment-avatar" aria-hidden="true">{comment.username.charAt(0).toUpperCase()}</span>
+                                    <Avatar userId={comment.userId} className="resort-comment-avatar">{comment.username.charAt(0).toUpperCase()}</Avatar>
                                     <strong>{comment.username}</strong>
                                     <time dateTime={comment.createdAt}>Posted {formatDate(comment.createdAt)}</time>
                                 </div>
