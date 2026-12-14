@@ -26,6 +26,12 @@ app.use('/conditions', resortConditionsRoute);
 const HOUR = 60 * 60 * 1000;
 const REPORT = { found: true, operatingStatus: 'open', newSnowIn: 4, liftsOpen: 12, liftsTotal: 21 };
 
+// What the Anthropic SDK throws when the account has no credits left.
+const OUT_OF_CREDITS = Object.assign(
+    new Error('400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}'),
+    { status: 400 }
+);
+
 // Mongoose queries are chained with .select(); this returns a query that resolves to `value`.
 const query = (value) => ({ select: jest.fn().mockResolvedValue(value) });
 const hoursAgo = (hours) => new Date(Date.now() - hours * HOUR).toISOString();
@@ -123,6 +129,16 @@ describe('resort conditions routes', () => {
         expect(conditionsResearch.researchConditions).not.toHaveBeenCalled();
     });
 
+    test('explains when the Anthropic account is out of credits', async () => {
+        ResortConditions.findOne.mockReturnValue(query(null));
+        conditionsResearch.researchConditions.mockRejectedValue(OUT_OF_CREDITS);
+
+        const response = await request(app).post('/conditions/killington').set('Authorization', token).send({ name: 'Killington' });
+
+        expect(response.status).toBe(503);
+        expect(response.body.message).toMatch(/out of credits/);
+    });
+
     describe('bulk refresh', () => {
         const resorts = [
             { slug: 'killington', name: 'Killington', region: 'VT' },
@@ -154,6 +170,20 @@ describe('resort conditions routes', () => {
 
             const status = await request(app).get('/conditions/refresh').set('Authorization', token);
             expect(status.body).toMatchObject({ running: false, done: 1, failed: 0 });
+        });
+
+        test('stops and says why when the Anthropic account is out of credits', async () => {
+            userModel.findById.mockReturnValue({ select: jest.fn().mockResolvedValue({ isAdmin: true }) });
+            ResortConditions.find.mockReturnValue(query([]));
+            conditionsResearch.researchConditions.mockRejectedValue(OUT_OF_CREDITS);
+            const directory = Array.from({ length: 50 }, (_, index) => ({ slug: `resort-${index}`, name: `Resort ${index}` }));
+
+            await request(app).post('/conditions/refresh').set('Authorization', token).send({ resorts: directory });
+            await flush();
+
+            const status = await request(app).get('/conditions/refresh').set('Authorization', token);
+            expect(status.body).toMatchObject({ running: false, done: 0, failed: 0, error: expect.stringMatching(/out of credits/) });
+            expect(conditionsResearch.researchConditions.mock.calls.length).toBeLessThanOrEqual(3);
         });
 
         test('takes the whole directory, starting with resorts that have no report, then the oldest', async () => {

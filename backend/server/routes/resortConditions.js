@@ -3,6 +3,7 @@ const ResortConditions = require('../models/resortConditionsModel');
 const requireAuth = require('../utilities/requireAuth');
 const requireAdmin = require('../utilities/requireAdmin');
 const conditionsResearch = require('../utilities/conditionsResearch');
+const { OUT_OF_CREDITS_MESSAGE, isOutOfCredits } = require('../utilities/aiCredits');
 
 // ---------------------------------------------------------------------------
 // Current resort conditions researched by Claude, mounted at /conditions
@@ -128,6 +129,7 @@ router.post('/refresh', requireAuth, requireAdmin, async (req, res) => {
         failed: 0,
         alreadyFresh: freshSlugs.size,
         limitReached: false,
+        error: '',
         startedAt: new Date().toISOString(),
         finishedAt: null
     };
@@ -135,14 +137,18 @@ router.post('/refresh', requireAuth, requireAdmin, async (req, res) => {
 
     // A few lookups at a time; each worker takes the next resort off the queue.
     const worker = async () => {
-        while (queue.length && !job.limitReached) {
+        while (queue.length && !job.limitReached && !job.error) {
             const resort = queue.shift();
             try {
                 await refreshResort(resort);
                 job.done += 1;
             } catch (error) {
                 if (error instanceof LimitReachedError) job.limitReached = true;
-                else job.failed += 1;
+                else if (isOutOfCredits(error)) job.error = OUT_OF_CREDITS_MESSAGE;
+                else {
+                    console.error(`AI conditions lookup failed for ${resort.slug}:`, error.message);
+                    job.failed += 1;
+                }
             }
         }
     };
@@ -191,6 +197,8 @@ router.post('/:slug', requireAuth, async (req, res) => {
         if (error instanceof LimitReachedError) {
             return res.status(429).json({ message: 'The daily limit for AI conditions lookups has been reached. Try again tomorrow.' });
         }
+        if (isOutOfCredits(error)) return res.status(503).json({ message: OUT_OF_CREDITS_MESSAGE });
+        console.error(`AI conditions lookup failed for ${resort.slug}:`, error.message);
         return res.status(502).json({ message: 'The AI lookup failed. Try again in a few minutes.' });
     }
 });

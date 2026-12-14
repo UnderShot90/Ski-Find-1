@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { extractResorts, mergeResorts, normalizeResort } from './resorts';
+import { extractResorts, hasCoordinates, mergeResorts, normalizeResort, parseWeather } from './resorts';
 import getUserInfo from './decodeJwt';
 // The API's full resort list as of 2026-12-13, used until the live one loads and
 // whenever it cannot (its daily request quota is small).
@@ -200,6 +200,78 @@ export function useSkillLevel() {
     }, []);
 
     return [skillLevel, setSkillLevel];
+}
+
+// Live weather for every resort from Open-Meteo. It is free and needs no key, but each
+// resort counts as a call and a network gets 600 a minute and 10,000 a day, so the
+// browser keeps the answer for an hour.
+// shortcut: covers the saved resort list; a resort only in the live feed gets weather once the list is updated.
+const WEATHER_KEY = 'skiFindWeather';
+const WEATHER_CACHE_MS = 60 * 60 * 1000;
+let weatherRequest = null;
+
+function readSavedWeather() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(WEATHER_KEY));
+        return Date.now() - saved.savedAt < WEATHER_CACHE_MS ? saved.weather : null;
+    } catch (error) {
+        return null;
+    }
+}
+
+function saveWeather(weather) {
+    try {
+        localStorage.setItem(WEATHER_KEY, JSON.stringify({ savedAt: Date.now(), weather }));
+    } catch (error) {
+        // Storage blocked or full; the weather still shows on this visit.
+    }
+    return weather;
+}
+
+function loadWeather() {
+    const saved = readSavedWeather();
+    if (saved) return Promise.resolve(saved);
+    if (!weatherRequest) {
+        const resorts = mergeResorts(RESORT_SNAPSHOT).filter(hasCoordinates);
+        weatherRequest = axios.get('https://api.open-meteo.com/v1/forecast', {
+            params: {
+                latitude: resorts.map((resort) => resort.latitude.toFixed(4)).join(','),
+                longitude: resorts.map((resort) => resort.longitude.toFixed(4)).join(','),
+                current: 'temperature_2m,weather_code,wind_speed_10m',
+                hourly: 'snowfall',
+                past_hours: 24,
+                forecast_hours: 1,
+                daily: 'weather_code,temperature_2m_min,temperature_2m_max,snowfall_sum',
+                forecast_days: 4,
+                timezone: 'auto',
+                temperature_unit: 'fahrenheit',
+                wind_speed_unit: 'mph',
+                precipitation_unit: 'inch'
+            }
+        })
+            // Results come back in the order the resorts were sent.
+            .then((response) => saveWeather(Object.fromEntries(resorts
+                .map((resort, index) => [resort.slug, parseWeather(response.data[index])])
+                .filter(([, weather]) => weather))))
+            .catch(() => ({}))
+            // The next page asks again once the saved copy is old or missing.
+            .finally(() => { weatherRequest = null; });
+    }
+    return weatherRequest;
+}
+
+// Live weather as { [slug]: { tempF, newSnowIn, weatherSummary, forecast } };
+// combine it with the AI reports using withWeather().
+export function useWeather() {
+    const [weatherBySlug, setWeatherBySlug] = useState({});
+
+    useEffect(() => {
+        let active = true;
+        loadWeather().then((weather) => { if (active) setWeatherBySlug(weather); });
+        return () => { active = false; };
+    }, []);
+
+    return weatherBySlug;
 }
 
 // Conditions reports stored by the backend, loaded once per browser session.

@@ -1,6 +1,6 @@
 import RESORT_CATALOG from '../data/resortCatalog';
 import RESORT_SNAPSHOT from '../data/resortSnapshot.json';
-import { formatLocation, formatOpenCount, getDifficulty, isEastCoast, mergeResorts, normalizeResort, parseConditions, recommendForSkill, skillFit, sortByConditions, timeAgo, withTerrain } from './resorts';
+import { formatLocation, formatOpenCount, getDifficulty, isEastCoast, mergeResorts, normalizeResort, parseConditions, parseWeather, recommendForSkill, skillFit, sortByConditions, timeAgo, withTerrain, withWeather } from './resorts';
 
 describe('mergeResorts', () => {
     test('keeps every catalog resort when the live list is unavailable', () => {
@@ -197,5 +197,44 @@ describe('conditions sorting', () => {
         expect(timeAgo('2026-01-15T11:59:45Z', now)).toBe('just now');
         expect(timeAgo('2026-01-15T09:00:00Z', now)).toBe('3 hours ago');
         expect(timeAgo('2026-01-13T12:00:00Z', now)).toBe('2 days ago');
+    });
+});
+
+describe('live weather', () => {
+    const item = {
+        current: { temperature_2m: 26.1, weather_code: 73, wind_speed_10m: 2.9 },
+        // 25 hours; the first one is more than a day old.
+        hourly: { snowfall: [9, ...Array(22).fill(0), 1.02, 0.5] },
+        daily: {
+            time: ['2026-12-13', '2026-12-14', '2026-12-15'],
+            weather_code: [73, 73, 3],
+            temperature_2m_max: [27.2, 37.5, 35.6],
+            temperature_2m_min: [20, 24.4, 18.1],
+            snowfall_sum: [0.9, 0.83, 0]
+        }
+    };
+    const weather = { tempF: 26.1, newSnowIn: 1.5, weatherSummary: 'Snow, wind 3 mph', forecast: 'Mon: snow, 24 to 38°F, 0.8" of snow. Tue: overcast, 18 to 36°F.' };
+
+    test('reads the weather service response', () => {
+        expect(parseWeather(item)).toEqual(weather);
+        expect(parseWeather({ ...item, current: {} })).toBeNull();
+        expect(parseWeather(undefined)).toBeNull();
+    });
+
+    test('gives every resort weather and keeps what only the AI report knows', () => {
+        const merged = withWeather({
+            stowe: { found: true, stale: true, tempF: 60, newSnowIn: 7, liftsOpen: 4 },
+            okemo: { found: true, stale: false, tempF: 60, newSnowIn: 7, liftsOpen: 5 },
+            vail: { found: false },
+            loon: { found: true, stale: true, tempF: 12 }
+        }, { stowe: weather, okemo: weather, vail: weather, zermatt: weather });
+
+        expect(merged.zermatt).toMatchObject({ found: true, tempF: 26.1, newSnowIn: 1.5 });
+        expect(merged.vail).toMatchObject({ found: true, tempF: 26.1 });
+        expect(merged.stowe).toMatchObject({ tempF: 26.1, newSnowIn: 1.5, liftsOpen: 4 });
+        // A fresh report's snowfall was measured at the resort, so it beats the weather model.
+        expect(merged.okemo).toMatchObject({ tempF: 26.1, newSnowIn: 7, liftsOpen: 5 });
+        // No weather for this one, so its report is left alone.
+        expect(merged.loon).toEqual({ found: true, stale: true, tempF: 12 });
     });
 });

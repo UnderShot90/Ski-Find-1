@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ResortMap from '../ResortMap';
 import ResortComments from '../ResortComments';
-import { useConditions, useResortDirectory, useSavedResorts, useSkillLevel, useTerrain } from '../../utilities/resortHooks';
-import { SKILL_LEVELS, formatConditions, formatLocation, getDifficulty, getSkillLevel, hasCoordinates, hasTerrain, milesBetween, recommendForSkill, skillFit, timeAgo, withTerrain } from '../../utilities/resorts';
+import WeatherCredit from '../WeatherCredit';
+import { useConditions, useResortDirectory, useSavedResorts, useSkillLevel, useTerrain, useWeather } from '../../utilities/resortHooks';
+import { SKILL_LEVELS, formatConditions, formatLocation, getDifficulty, getSkillLevel, hasCoordinates, hasTerrain, milesBetween, recommendForSkill, skillFit, timeAgo, withTerrain, withWeather } from '../../utilities/resorts';
 import '../../css/resorts.css';
 
 // ---------------------------------------------------------------------------
@@ -47,6 +48,7 @@ const ResortDetailPage = () => {
     // Current conditions researched by Claude. For signed-in visitors, a
     // missing or old report is refreshed automatically, once per resort.
     const conditions = useConditions();
+    const weatherBySlug = useWeather();
     const { refresh: refreshConditions } = conditions;
     const report = resort ? conditions.conditionsBySlug[resort.slug] : undefined;
     const needsRefresh = Boolean(resort) && conditions.loaded && (!report || report.stale);
@@ -187,6 +189,8 @@ const ResortDetailPage = () => {
                         <h2 id="conditions-title">Live conditions</h2>
                         <ConditionsReport
                             report={report}
+                            current={withWeather(conditions.conditionsBySlug, weatherBySlug)[resort.slug]}
+                            hasWeather={Boolean(weatherBySlug[resort.slug])}
                             loaded={conditions.loaded}
                             refreshing={conditions.refreshing === resort.slug}
                             error={conditions.refreshError}
@@ -342,30 +346,33 @@ function formatReportDate(day) {
     return new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
-// Current conditions researched by Claude: open status, weather, snow, lifts,
-// trails, ticket price, and webcam links, plus where they came from.
-const ConditionsReport = ({ report, loaded, refreshing, error, signedIn, onRefresh }) => {
-    if (!loaded) return <p className="resort-panel-note" role="status">Loading conditions…</p>;
+// Current conditions: live weather, plus open status, lifts, trails, base depth,
+// ticket price, and webcam links researched by Claude and where they came from.
+// `report` is the AI report alone; `current` is that report with live weather added.
+const ConditionsReport = ({ report, current, hasWeather, loaded, refreshing, error, signedIn, onRefresh }) => {
+    if (!loaded && !hasWeather) return <p className="resort-panel-note" role="status">Loading conditions…</p>;
 
-    const values = report?.found ? formatConditions(report) : null;
-    const canRefresh = !refreshing && (!report || report.stale);
+    const values = current?.found ? formatConditions(current) : null;
+    const canRefresh = loaded && !refreshing && (!report || report.stale);
 
     return (
         <div className="resort-conditions-report">
-            {refreshing && <p className="resort-panel-note" role="status">Checking today's conditions with AI. This can take up to a minute…</p>}
-            {!report && !refreshing && !signedIn && (
-                <p className="resort-panel-note"><Link to="/login">Sign in</Link> to load today's conditions for this resort.</p>
+            {refreshing && <p className="resort-panel-note" role="status">Checking lifts, trails, and ticket prices with AI. This can take up to a minute…</p>}
+            {loaded && !report && !refreshing && !signedIn && (
+                <p className="resort-panel-note"><Link to="/login">Sign in</Link> to load lifts, trails, and ticket prices for this resort.</p>
             )}
             {report && !report.found && (
-                <p className="resort-panel-note">No current conditions could be found for this resort. Check the official website for today's report.</p>
+                <p className="resort-panel-note">No lift, trail, or ticket report could be found for this resort. Check the official website for today's report.</p>
             )}
 
             {values && (
                 <>
-                    <div className="conditions-status">
-                        <span className={`conditions-status-pill is-${report.operatingStatus}`}>{STATUS_LABELS[report.operatingStatus] || STATUS_LABELS.unknown}</span>
-                        {report.reportDate && <span>Report from {formatReportDate(report.reportDate)}</span>}
-                    </div>
+                    {report?.found && (
+                        <div className="conditions-status">
+                            <span className={`conditions-status-pill is-${report.operatingStatus}`}>{STATUS_LABELS[report.operatingStatus] || STATUS_LABELS.unknown}</span>
+                            {report.reportDate && <span>Report from {formatReportDate(report.reportDate)}</span>}
+                        </div>
+                    )}
 
                     <dl className="conditions-grid">
                         {CONDITION_TILES.map((tile) => (
@@ -376,16 +383,16 @@ const ConditionsReport = ({ report, loaded, refreshing, error, signedIn, onRefre
                         ))}
                     </dl>
 
-                    {report.weatherSummary && <p className="resort-panel-note"><strong>Weather:</strong> {report.weatherSummary}</p>}
-                    {report.forecast && <p className="resort-panel-note"><strong>Forecast:</strong> {report.forecast}</p>}
-                    {report.ticketNote && values.ticket && <p className="resort-panel-note"><strong>Ticket:</strong> {report.ticketNote}</p>}
-                    {report.summary && <p className="resort-panel-note">{report.summary}</p>}
+                    {current.weatherSummary && <p className="resort-panel-note"><strong>Weather:</strong> {current.weatherSummary}</p>}
+                    {current.forecast && <p className="resort-panel-note"><strong>Forecast:</strong> {current.forecast}</p>}
+                    {current.ticketNote && values.ticket && <p className="resort-panel-note"><strong>Ticket:</strong> {current.ticketNote}</p>}
+                    {current.summary && <p className="resort-panel-note">{current.summary}</p>}
 
-                    {report.webcams?.length > 0 && (
+                    {current.webcams?.length > 0 && (
                         <div className="conditions-webcams">
                             <h3>Webcams</h3>
                             <ul>
-                                {report.webcams.map((camera) => (
+                                {current.webcams.map((camera) => (
                                     <li key={camera.url}>
                                         <a href={camera.url} target="_blank" rel="noopener noreferrer">{camera.label} <span aria-hidden="true">↗</span></a>
                                     </li>
@@ -394,19 +401,22 @@ const ConditionsReport = ({ report, loaded, refreshing, error, signedIn, onRefre
                         </div>
                     )}
 
-                    <p className="trail-mix-source">
-                        Researched by Claude (AI) from the web {timeAgo(report.updatedAt)}. Conditions change quickly, so check the resort before you go.
-                        {report.sources?.map((url, index) => (
-                            <a key={url} href={url} target="_blank" rel="noopener noreferrer"> Source {index + 1}</a>
-                        ))}
-                    </p>
+                    {hasWeather && <WeatherCredit />}
+                    {report?.found && (
+                        <p className="trail-mix-source">
+                            {hasWeather ? 'Everything else was researched' : 'Researched'} by Claude (AI) from the web {timeAgo(report.updatedAt)}. Conditions change quickly, so check the resort before you go.
+                            {report.sources?.map((url, index) => (
+                                <a key={url} href={url} target="_blank" rel="noopener noreferrer"> Source {index + 1}</a>
+                            ))}
+                        </p>
+                    )}
                 </>
             )}
 
             {error && <p className="resort-panel-note resort-comment-error" role="alert">{error}</p>}
             {canRefresh && (signedIn || report) && (
                 <button type="button" className="resort-hero-secondary conditions-refresh" onClick={onRefresh}>
-                    {signedIn ? (report ? 'Refresh conditions' : "Load today's conditions") : 'Sign in to refresh'}
+                    {signedIn ? (report ? 'Refresh conditions' : 'Look up lifts, trails, and tickets') : 'Sign in to refresh'}
                 </button>
             )}
         </div>

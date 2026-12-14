@@ -2,6 +2,7 @@ const express = require('express');
 const ResortTerrain = require('../models/resortTerrainModel');
 const requireAuth = require('../utilities/requireAuth');
 const terrainResearch = require('../utilities/terrainResearch');
+const { OUT_OF_CREDITS_MESSAGE, isOutOfCredits } = require('../utilities/aiCredits');
 
 // ---------------------------------------------------------------------------
 // Trail difficulty breakdowns, mounted at /terrain
@@ -92,6 +93,8 @@ router.post('/:slug', requireAuth, async (req, res) => {
 
         return res.status(201).json(await inFlight.get(req.resortSlug));
     } catch (error) {
+        if (isOutOfCredits(error)) return res.status(503).json({ message: OUT_OF_CREDITS_MESSAGE });
+        console.error(`AI trail lookup failed for ${req.resortSlug}:`, error.message);
         return res.status(502).json({ message: 'The AI lookup failed. Try again in a few minutes.' });
     }
 });

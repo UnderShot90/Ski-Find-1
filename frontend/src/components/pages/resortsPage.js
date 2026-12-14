@@ -2,9 +2,10 @@ import React, { useCallback, useState } from 'react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import ResortMap from '../ResortMap';
+import WeatherCredit from '../WeatherCredit';
 import { REGION_NAMES } from '../../data/resortCatalog';
-import { API_URL, useConditions, useResortDirectory, useSavedResorts } from '../../utilities/resortHooks';
-import { CONDITION_SORTS, formatConditions, formatLocation, hasCoordinates, isEastCoast, sortByConditions } from '../../utilities/resorts';
+import { API_URL, useConditions, useResortDirectory, useSavedResorts, useWeather } from '../../utilities/resortHooks';
+import { CONDITION_SORTS, formatConditions, formatLocation, hasCoordinates, isEastCoast, sortByConditions, withWeather } from '../../utilities/resorts';
 import '../../css/resorts.css';
 
 // Directory views. East Coast is the default because that is Ski Find's focus.
@@ -18,7 +19,8 @@ const ResortsPage = () => {
     const navigate = useNavigate();
     const { resorts, loading, notice } = useResortDirectory();
     const { token, savedSlugs, savingSlug, savedError, toggleSaved } = useSavedResorts();
-    const { conditionsBySlug } = useConditions();
+    const weatherBySlug = useWeather();
+    const conditionsBySlug = withWeather(useConditions().conditionsBySlug, weatherBySlug);
 
     // Filters
     const [query, setQuery] = useState('');
@@ -51,7 +53,7 @@ const ResortsPage = () => {
         ? [...matchingResorts].sort((first, second) => nearbyBySlug.get(first.slug).distance.value - nearbyBySlug.get(second.slug).distance.value)
         : sortByConditions(matchingResorts, sortBy, conditionsBySlug);
     const conditionSort = CONDITION_SORTS.find((option) => option.id === sortBy);
-    const reportedCount = matchingResorts.filter((resort) => conditionsBySlug[resort.slug]?.found).length;
+    const reportedCount = conditionSort && matchingResorts.filter(({ slug }) => conditionsBySlug[slug]?.found && Number.isFinite(conditionSort.value(conditionsBySlug[slug]))).length;
 
     // Only states that actually have resorts get a filter option.
     const eastCoastStates = Object.keys(REGION_NAMES).filter((code) => resorts.some((resort) => isEastCoast(resort) && resort.region === code));
@@ -191,7 +193,7 @@ const ResortsPage = () => {
 
                 {conditionSort && (
                     <p className="resorts-nearby-status" role="status">
-                        Sorted by {conditionSort.label.toLowerCase()} from AI-researched conditions. {reportedCount} of {matchingResorts.length} resorts have a report; the rest are listed last.
+                        Sorted by {conditionSort.label.toLowerCase()}. {reportedCount} of {matchingResorts.length} resorts have this information; any others are listed last.
                     </p>
                 )}
 
@@ -221,6 +223,8 @@ const ResortsPage = () => {
                     </div>
                 )}
                 {loading && scope === 'all' && <p className="resorts-message" role="status">Loading the full resort directory…</p>}
+
+                {visibleResorts.some((resort) => weatherBySlug[resort.slug]) && <WeatherCredit />}
 
                 <section className="resorts-grid" aria-label="Ski resorts">
                     {visibleResorts.map((resort, index) => {

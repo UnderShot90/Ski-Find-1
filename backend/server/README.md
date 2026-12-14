@@ -67,10 +67,11 @@ Without the key the site still works; resorts are rated from vertical drop and t
 - `POST http://localhost:8081/terrain/:slug` (requires `Authorization: Bearer <accessToken>`) looks one up with `{ "name": "Killington", "region": "VT", "website": "https://www.killington.com" }`.
 
 ### AI live conditions (Anthropic)
-The **Live conditions** panel on each resort page is researched by Claude with web search: open/closed status, weather and temperature, new snow, base depth, lifts and trails open, the adult day ticket price, and webcam links. Reports are stored in MongoDB (`resortconditions` collection) and reused until they are older than `CONDITIONS_CACHE_HOURS`. Anything Claude can't find is left blank instead of guessed. The directory can sort by every field except webcams.
+The **Live conditions** panel on each resort page starts with free live weather for every resort (temperature, new snow, weather, and forecast), which the browser loads straight from [Open-Meteo](https://open-meteo.com) with no key. Claude adds the rest with web search: open/closed status, base depth, lifts and trails open, the adult day ticket price, and webcam links. Reports are stored in MongoDB (`resortconditions` collection) and reused until they are older than `CONDITIONS_CACHE_HOURS`. Anything Claude can't find is left blank instead of guessed. The directory can sort by every field except webcams.
 
 - When a signed-in user opens a resort page with a missing or old report, it refreshes automatically. A lookup takes about a minute.
 - Admins can refresh every resort in the directory (the catalog plus the live feed) from **Reports → Refresh conditions**, so the directory has data to sort on. Fresh reports are skipped, and resorts with no report or the oldest one go first. If a run stops at the daily limit, run it again the next day to continue, or raise `AI_DAILY_CONDITIONS_LIMIT`.
+- If the Anthropic account runs out of credits, lookups stop and the page and admin panel say so. Add credits under Billing in the Claude Console, then refresh again.
 - Each lookup is a paid API call. Optional settings in `backend/server/.env`:
   ```
   CONDITIONS_CACHE_HOURS=6          # how long a report is reused (default 6)

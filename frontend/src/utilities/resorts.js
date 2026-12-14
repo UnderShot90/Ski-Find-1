@@ -281,7 +281,8 @@ export function recommendForSkill(resorts, skillId, fromResort, count = 6) {
 }
 
 // ---------------------------------------------------------------------------
-// Current conditions (researched by Claude through the backend)
+// Current conditions: AI reports researched by Claude through the backend,
+// plus live weather, which every resort with coordinates has.
 //
 // Each sort reads one number from a resort's conditions report. Resorts
 // without that number go last, so a missing report never ranks first.
@@ -316,6 +317,54 @@ export function sortByConditions(resorts, sortId, conditionsBySlug) {
         }
         return first.name.localeCompare(second.name);
     });
+}
+
+// What Open-Meteo's weather codes mean (the WMO code table).
+const WEATHER_CODES = {
+    0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Fog',
+    51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle',
+    61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain',
+    71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains',
+    80: 'Light rain showers', 81: 'Rain showers', 82: 'Heavy rain showers', 85: 'Snow showers', 86: 'Heavy snow showers',
+    95: 'Thunderstorms', 96: 'Thunderstorms', 97: 'Thunderstorms', 99: 'Thunderstorms'
+};
+
+const oneDecimal = (value) => Math.round(value * 10) / 10;
+
+// Converts one Open-Meteo result into the weather fields of a conditions report,
+// or null when it has no reading.
+export function parseWeather(item) {
+    const { temperature_2m: tempF, weather_code: code, wind_speed_10m: wind } = item?.current || {};
+    if (!Number.isFinite(tempF)) return null;
+
+    const { time, weather_code: codes, temperature_2m_min: lows, temperature_2m_max: highs, snowfall_sum: snow } = item.daily;
+    const days = time.slice(1).map((day, index) => {
+        const at = index + 1;
+        // Noon keeps the calendar day the same in every time zone.
+        const weekday = new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
+        const inches = oneDecimal(snow[at]);
+        return `${weekday}: ${(WEATHER_CODES[codes[at]] || 'Mixed').toLowerCase()}, ${Math.round(lows[at])} to ${Math.round(highs[at])}°F${inches > 0 ? `, ${inches}" of snow` : ''}.`;
+    });
+
+    return {
+        tempF,
+        newSnowIn: oneDecimal(item.hourly.snowfall.slice(-24).reduce((sum, inches) => sum + inches, 0)),
+        weatherSummary: [WEATHER_CODES[code], `wind ${Math.round(wind)} mph`].filter(Boolean).join(', '),
+        forecast: days.join(' ')
+    };
+}
+
+// Adds live weather ({ [slug]: weather }) to AI reports ({ [slug]: report }).
+// The weather is current, so it replaces the report's. The exception is snowfall
+// in a fresh report: the resort measured that, while the weather is a model.
+export function withWeather(reports, weatherBySlug) {
+    const merged = { ...reports };
+    Object.entries(weatherBySlug).forEach(([slug, weather]) => {
+        const report = reports[slug]?.found ? reports[slug] : {};
+        const measuredSnow = !report.stale && Number.isFinite(report.newSnowIn);
+        merged[slug] = { ...report, ...weather, newSnowIn: measuredSnow ? report.newSnowIn : weather.newSnowIn, found: true };
+    });
+    return merged;
 }
 
 // "12 / 21", "12 open", or '' when the report has neither number.

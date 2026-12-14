@@ -48,7 +48,7 @@ const AdminConditionsRefresh = ({ token }) => {
             <p className="resorts-eyebrow">Live conditions</p>
             <h2 id="admin-conditions-title">Refresh every resort</h2>
             <p className="resort-panel-note">
-                Looks up today's conditions with Claude for all {directory.length} resorts in the directory so the directory can sort by snow, lifts, trails, ticket price, and temperature.
+                Looks up today's conditions with Claude for all {directory.length} resorts in the directory so the directory can show and sort by base depth, lifts, trails, and ticket price. Weather is free and always loads on its own.
                 Reports that are still fresh are skipped. Each lookup is a paid Anthropic API call and counts toward the daily limit.
             </p>
             {notice && <p className="resort-panel-note" role="status">{notice}</p>}
@@ -63,7 +63,7 @@ const AdminConditionsRefresh = ({ token }) => {
                     .
                 </p>
             )}
-            {error && <p className="resort-panel-note resort-comment-error" role="alert">{error}</p>}
+            {(error || job?.error) && <p className="resort-panel-note resort-comment-error" role="alert">{error || job.error}</p>}
 
             <div className="admin-report-actions">
                 <button type="button" className="resort-save" onClick={startRefresh} disabled={loading || starting || running}>
