@@ -5,6 +5,7 @@ import ResortComments from '../ResortComments';
 import WeatherCredit from '../WeatherCredit';
 import { useConditions, useResortDirectory, useSavedResorts, useSkillLevel, useTerrain, useWeather } from '../../utilities/resortHooks';
 import { SKILL_LEVELS, formatConditions, formatLocation, getDifficulty, getSkillLevel, hasCoordinates, hasTerrain, milesBetween, recommendForSkill, skillFit, timeAgo, withTerrain, withWeather } from '../../utilities/resorts';
+import { getPhotoCredit, getPhotoUrl } from '../../utilities/resortPhotos';
 import '../../css/resorts.css';
 
 // ---------------------------------------------------------------------------
@@ -99,6 +100,7 @@ const ResortDetailPage = () => {
     }
 
     const saved = savedSlugs.has(resort.slug);
+    const photo = getPhotoCredit(resort.slug);
     const stats = STAT_FIELDS.filter((field) => Number.isFinite(resort[field.key]));
     const difficulty = getDifficulty(resort);
     const fit = skillFit(difficulty, skillLevel);
@@ -132,7 +134,10 @@ const ResortDetailPage = () => {
                 </nav>
 
                 {/* Hero: name, location, description, and the main actions */}
-                <header className="resorts-heading resort-hero">
+                <header
+                    className="resorts-heading resort-hero"
+                    style={{ backgroundImage: `linear-gradient(90deg, rgba(16, 28, 19, 0.82) 0%, rgba(16, 28, 19, 0.5) 50%, rgba(16, 28, 19, 0.25) 100%), url("${getPhotoUrl(resort.slug, 1280)}")` }}
+                >
                     <div>
                         <p className="resorts-eyebrow">{formatLocation(resort)}</p>
                         <h1>{resort.name}</h1>
@@ -159,6 +164,11 @@ const ResortDetailPage = () => {
                             </button>
                         </div>
                     </div>
+                    {photo && (
+                        <p className="resort-photo-credit">
+                            Photo: <a href={photo.page} target="_blank" rel="noopener noreferrer">{photo.artist}, {photo.license}</a>
+                        </p>
+                    )}
                 </header>
 
                 {savedError && <p className="resorts-message" role="alert">{savedError}</p>}

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 import getUserInfo from '../../utilities/decodeJwt';
 import { formatLocation } from '../../utilities/resorts';
+import ResortPhoto from '../ResortPhoto';
 
 const API_URL = process.env.REACT_APP_BACKEND_SERVER_URI || 'http://localhost:8081';
 
@@ -85,7 +86,7 @@ const HomePage = () => {
                         <div className="dashboard-saved-list">
                             {savedResorts.slice(0, 5).map((resort) => (
                                 <Link className="dashboard-saved-row" to={`/resorts/${resort.slug}`} key={resort.slug}>
-                                    <span className="saved-resort-mark" aria-hidden="true">S</span>
+                                    <ResortPhoto slug={resort.slug} />
                                     <span className="saved-resort-info">
                                         <strong>{resort.name}</strong>
                                         <small>{formatLocation(resort, ' / ')}</small>

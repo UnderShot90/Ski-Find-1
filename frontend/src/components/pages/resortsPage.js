@@ -1,7 +1,8 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import ResortMap from '../ResortMap';
+import ResortPhoto from '../ResortPhoto';
 import WeatherCredit from '../WeatherCredit';
 import { REGION_NAMES } from '../../data/resortCatalog';
 import { API_URL, useConditions, useResortDirectory, useSavedResorts, useWeather } from '../../utilities/resortHooks';
@@ -14,6 +15,9 @@ const SCOPES = [
     { id: 'all', label: 'All regions' },
     { id: 'saved', label: 'Saved' }
 ];
+
+// How many resorts the list starts with, and how many "Show more" adds.
+const PAGE_SIZE = 20;
 
 const ResortsPage = () => {
     const navigate = useNavigate();
@@ -36,6 +40,10 @@ const ResortsPage = () => {
     const [nearbyPosition, setNearbyPosition] = useState(null);
     const [nearbyLoading, setNearbyLoading] = useState(false);
     const [nearbyError, setNearbyError] = useState('');
+
+    // A new search, filter, or sort starts again from the top of the list.
+    const [shownCount, setShownCount] = useState(PAGE_SIZE);
+    useEffect(() => setShownCount(PAGE_SIZE), [query, scope, stateFilter, sortBy, nearbyResorts]);
 
     // Resorts in the current scope, before the text search and nearby filters.
     const scopedResorts = resorts.filter((resort) => {
@@ -227,14 +235,14 @@ const ResortsPage = () => {
                 {visibleResorts.some((resort) => weatherBySlug[resort.slug]) && <WeatherCredit />}
 
                 <section className="resorts-grid" aria-label="Ski resorts">
-                    {visibleResorts.map((resort, index) => {
+                    {visibleResorts.slice(0, shownCount).map((resort) => {
                         const saved = savedSlugs.has(resort.slug);
                         const route = nearbyBySlug.get(resort.slug);
                         const report = conditionsBySlug[resort.slug];
                         const current = report?.found ? formatConditions(report) : null;
                         return (
                             <article className="resort-row" key={resort.slug}>
-                                <div className="resort-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
+                                <ResortPhoto slug={resort.slug} />
                                 <div className="resort-details">
                                     <h2><Link className="resort-name-link" to={`/resorts/${resort.slug}`}>{resort.name}</Link></h2>
                                     <p>{formatLocation(resort, ' / ')}</p>
@@ -274,6 +282,16 @@ const ResortsPage = () => {
                         );
                     })}
                 </section>
+
+                {visibleResorts.length > shownCount && (
+                    <div className="resorts-more">
+                        <p role="status">Showing {shownCount} of {visibleResorts.length} resorts</p>
+                        <button type="button" className="resort-save" onClick={() => setShownCount((count) => count + PAGE_SIZE)}>
+                            Show {Math.min(PAGE_SIZE, visibleResorts.length - shownCount)} more
+                        </button>
+                    </div>
+                )}
+                <p className="trail-mix-source">Photos from Wikimedia Commons. Each one is credited on its resort page.</p>
             </div>
         </main>
     );
