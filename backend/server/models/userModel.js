@@ -21,6 +21,8 @@ const userSchema = new mongoose.Schema(
       type: Buffer,
       select: false,
     },
+    // Picked on the profile or a resort page. Unset until then, '' once cleared.
+    skillLevel: String,
     // Admins can review reported comments. Granted with scripts/makeAdmin.js.
     isAdmin: {
       type: Boolean,

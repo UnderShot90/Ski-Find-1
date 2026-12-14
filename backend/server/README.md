@@ -48,6 +48,11 @@ Users add a photo from their profile page. The browser crops and shrinks it to a
 - `PUT http://localhost:8081/user/avatar` (requires `Authorization: Bearer <accessToken>`) takes the JPEG itself as the body, up to 100 KB. `DELETE` removes it.
 - `GET http://localhost:8081/user/:id/avatar` returns the photo, or 404 if the user has none.
 
+### Skill level
+Users pick a level on their profile or on any resort page. It is stored on the user in MongoDB, so it follows them after logging out and to other browsers.
+
+- `GET http://localhost:8081/user/skill-level` (requires `Authorization: Bearer <accessToken>`) returns `{ "skillLevel": "advanced" }`, or `null` if the user never picked one. `PUT` with the same shape saves `beginner`, `intermediate`, `advanced`, `expert`, or an empty string to clear it.
+
 ### AI trail breakdowns (Anthropic)
 Resort pages rate each mountain's difficulty from its vertical drop and, when known, its mix of green, blue, and black trails. If a resort's trail mix isn't in the catalog, a signed-in user can click **Look up trail breakdown with AI**: the backend asks Claude to search the web for the resort's published trail stats, then stores the answer in MongoDB (`resortterrains` collection) so each resort is looked up only once.
 

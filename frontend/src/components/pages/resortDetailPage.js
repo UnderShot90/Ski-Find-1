@@ -38,7 +38,7 @@ const ResortDetailPage = () => {
     const navigate = useNavigate();
     const { resorts: directory, loading } = useResortDirectory();
     const { token, savedSlugs, savingSlug, savedError, toggleSaved } = useSavedResorts();
-    const [skillLevel, setSkillLevel] = useSkillLevel();
+    const [skillLevel, setSkillLevel, skillError] = useSkillLevel();
     const terrain = useTerrain();
     // Trail mixes looked up by Claude feed into every resort's suggested level.
     const resorts = withTerrain(directory, terrain.terrainBySlug);
@@ -270,6 +270,7 @@ const ResortDetailPage = () => {
                         ))}
                     </div>
 
+                    {skillError && <p className="resorts-message" role="alert">{skillError}</p>}
                     {!skillLevel && <p className="resort-panel-note">Pick your level to see mountains that suit you.</p>}
                     {fit && <p className={`skill-fit is-${fit}`}>{FIT_MESSAGES[fit]}</p>}
                     {skillLevel && (skillMatches.length ? (

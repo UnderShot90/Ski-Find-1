@@ -3,13 +3,13 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import getUserInfo from "../../utilities/decodeJwt";
 import AvatarPicker from "../AvatarPicker";
-import { API_URL, useSkillLevel } from "../../utilities/resortHooks";
+import { API_URL, rememberSkillLevel, useSkillLevel } from "../../utilities/resortHooks";
 import { SKILL_LEVELS, getSkillLevel } from "../../utilities/resorts";
 
 const PrivateUserProfile = () => {
   const [showModal, setShowModal] = useState(false);
   const [user, setUser] = useState({});
-  const [skillLevel, setSkillLevel] = useSkillLevel();
+  const [skillLevel, setSkillLevel, skillError] = useSkillLevel();
   const selectedLevel = getSkillLevel(skillLevel);
   const navigate = useNavigate();
   // The username being typed, or null when it is not being edited.
@@ -50,7 +50,9 @@ const PrivateUserProfile = () => {
   };
 
   const handleLogout = () => {
-    localStorage.clear();
+    // Only what belongs to the account, so dark mode stays on.
+    localStorage.removeItem("accessToken");
+    rememberSkillLevel("");
     navigate("/");
   };
 
@@ -130,6 +132,7 @@ const PrivateUserProfile = () => {
             <p className="text-spotify-muted text-sm mt-2">
               {selectedLevel ? selectedLevel.summary : "Pick a level to get resort recommendations that fit you."}
             </p>
+            {skillError && <p className="auth-error" role="alert">{skillError}</p>}
           </div>
         </div>
 

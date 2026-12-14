@@ -36,8 +36,14 @@ const resetPasswordValidation = data => z.object({
   password: z.string().min(8, 'Password must be 8 or more characters').trim(),
 }).safeParse(data);
 
+//validate a skill level, where an empty one clears it
+const skillLevelValidation = data => z.object({
+  skillLevel: z.enum(['', 'beginner', 'intermediate', 'advanced', 'expert'], { errorMap: () => ({ message: 'Pick a skill level from the list.' }) }),
+}).safeParse(data);
+
 module.exports.userValidation = userValidation;
 module.exports.userLoginValidation = userLoginValidation;
 module.exports.usernameValidation = usernameValidation;
+module.exports.skillLevelValidation = skillLevelValidation;
 module.exports.forgotValidation = forgotValidation;
 module.exports.resetPasswordValidation = resetPasswordValidation;

@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // React hooks for resort data, shared by every page that shows resorts.
 // ---------------------------------------------------------------------------
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { extractResorts, hasCoordinates, mergeResorts, normalizeResort, parseWeather } from './resorts';
 import getUserInfo from './decodeJwt';
@@ -177,29 +177,70 @@ export function useTerrain() {
 }
 
 const SKILL_LEVEL_KEY = 'skiFindSkillLevel';
+const SKILL_LEVEL_URL = `${API_URL}/user/skill-level`;
+// The last change on its way to the account. Later changes and reads wait for
+// it, so opening a resort right after picking a level never loads the old one.
+let skillLevelSave = Promise.resolve();
 
-// The visitor's skill level, remembered in this browser so recommendations
-// follow them from resort to resort. '' until they pick one.
+function readSkillLevel() {
+    try {
+        return localStorage.getItem(SKILL_LEVEL_KEY) || '';
+    } catch (error) {
+        return '';
+    }
+}
+
+export function rememberSkillLevel(level) {
+    try {
+        if (level) localStorage.setItem(SKILL_LEVEL_KEY, level);
+        else localStorage.removeItem(SKILL_LEVEL_KEY);
+    } catch (error) {
+        // Storage blocked; the choice still applies for this visit.
+    }
+}
+
+// The skier's level, shared by the profile and every resort page. Signed-in
+// users have it on their account; the browser's copy shows right away and is
+// all a signed-out visitor has. '' until they pick one.
 export function useSkillLevel() {
-    const [skillLevel, setSkillLevelState] = useState(() => {
-        try {
-            return localStorage.getItem(SKILL_LEVEL_KEY) || '';
-        } catch (error) {
-            return '';
-        }
-    });
+    const [skillLevel, setSkillLevelState] = useState(readSkillLevel);
+    const [skillError, setSkillError] = useState('');
+    const changed = useRef(false);
 
     const setSkillLevel = useCallback((level) => {
+        changed.current = true;
         setSkillLevelState(level);
-        try {
-            if (level) localStorage.setItem(SKILL_LEVEL_KEY, level);
-            else localStorage.removeItem(SKILL_LEVEL_KEY);
-        } catch (error) {
-            // Storage blocked; the choice still applies for this visit.
-        }
+        setSkillError('');
+        rememberSkillLevel(level);
+        const token = getUserInfo() && localStorage.getItem('accessToken');
+        if (!token) return;
+        skillLevelSave = skillLevelSave
+            .then(() => axios.put(SKILL_LEVEL_URL, { skillLevel: level }, { headers: { Authorization: `Bearer ${token}` } }))
+            .catch(() => setSkillError('Could not save your level to your account. Try again in a few minutes.'));
     }, []);
 
-    return [skillLevel, setSkillLevel];
+    useEffect(() => {
+        const token = getUserInfo() && localStorage.getItem('accessToken');
+        if (!token) return undefined;
+        let active = true;
+        skillLevelSave
+            .then(() => axios.get(SKILL_LEVEL_URL, { headers: { Authorization: `Bearer ${token}` } }))
+            .then(({ data }) => {
+                // A level picked while this was loading wins.
+                if (!active || changed.current) return;
+                if (data.skillLevel === null) {
+                    // Never saved to the account: move over one picked in this browser.
+                    if (readSkillLevel()) setSkillLevel(readSkillLevel());
+                    return;
+                }
+                setSkillLevelState(data.skillLevel);
+                rememberSkillLevel(data.skillLevel);
+            })
+            .catch(() => {}); // The browser's copy is still showing.
+        return () => { active = false; };
+    }, [setSkillLevel]);
+
+    return [skillLevel, setSkillLevel, skillError];
 }
 
 // Live weather for every resort from Open-Meteo. It is free and needs no key, but each

@@ -2,11 +2,44 @@
     --site-forest: #1f3a27;
     --site-deep: #16241a;
     --site-lime: #9af078;
+    --site-font: 'Manrope', system-ui, 'Segoe UI', sans-serif;
+
+    /* Every colour below also has a dark value in the next block. */
     --site-paper: #fff;
+    --site-soft: #f6f8f4;
+    --site-tint: #e8f8e0;
+    --site-danger-tint: #f6e3da;
     --site-ink: #1c2a1f;
     --site-muted: #5f6b62;
+    --site-link: #34543c;
+    --site-accent: #3f7a35;
+    --site-olive: #657b54;
+    --site-danger: #8a3d22;
     --site-rule: #e3e8e2;
-    --site-font: 'Manrope', system-ui, 'Segoe UI', sans-serif;
+    --site-edge: #cfd7ce;
+    --site-strong: #1c2a1f;
+    --site-button: #1f3a27;
+    --site-button-hover: #2f5239;
+}
+
+/* Set on <html> by the moon and sun button. Bootstrap reads the same attribute. */
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --site-paper: #121a14;
+    --site-soft: #1c281f;
+    --site-tint: #24402b;
+    --site-danger-tint: #45291e;
+    --site-ink: #e8efe8;
+    --site-muted: #a5b3a8;
+    --site-link: #a5e58b;
+    --site-accent: #8fd07c;
+    --site-olive: #a9c795;
+    --site-danger: #f2a98e;
+    --site-rule: #2c3a30;
+    --site-edge: #4a5a4e;
+    --site-strong: #2f5a3c;
+    --site-button: #2f5a3c;
+    --site-button-hover: #3b6e4a;
 }
 
 html {
@@ -30,7 +63,7 @@ input {
     position: relative;
     z-index: 10;
     width: 100%;
-    background: #fff;
+    background: var(--site-paper);
     color: var(--site-ink);
     border-bottom: 1px solid var(--site-rule);
 }
@@ -92,7 +125,7 @@ input {
     justify-content: center;
     min-height: 38px;
     padding: 0 16px;
-    border: 1px solid #cfd7ce;
+    border: 1px solid var(--site-edge);
     color: var(--site-ink);
     font-size: 12px;
     font-weight: 700;
@@ -103,7 +136,7 @@ input {
 
 .site-nav-signin:hover {
     border-color: var(--site-ink);
-    background: #f6f8f4;
+    background: var(--site-soft);
     color: var(--site-ink);
 }
 
@@ -130,7 +163,7 @@ input {
     bottom: 0;
     left: 0;
     height: 3px;
-    background: var(--site-forest);
+    background: var(--site-link);
     content: '';
 }
 
@@ -152,6 +185,24 @@ input {
 .site-nav-action:hover {
     background: #b5f59b;
     color: var(--site-deep);
+}
+
+.theme-toggle {
+    display: grid;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid var(--site-edge);
+    border-radius: 50%;
+    padding: 0;
+    background: transparent;
+    color: var(--site-ink);
+}
+
+.theme-toggle:hover {
+    border-color: var(--site-ink);
+    background: var(--site-soft);
 }
 
 .landing-page {
@@ -314,13 +365,13 @@ input {
 }
 
 .section-kicker {
-    color: #657b54;
+    color: var(--site-olive);
     letter-spacing: 1px;
 }
 
 .section-heading h2 {
     margin: 18px 0 0;
-    color: #21362b;
+    color: var(--site-ink);
     font-size: 46px;
     font-weight: 700;
     line-height: 1.04;
@@ -328,7 +379,7 @@ input {
 }
 
 .feature-list {
-    border-top: 1px solid #e3e8e2;
+    border-top: 1px solid var(--site-rule);
 }
 
 .feature-item {
@@ -336,20 +387,20 @@ input {
     grid-template-columns: 38px minmax(0, 1fr) 20px;
     gap: 15px;
     align-items: start;
-    border-bottom: 1px solid #e3e8e2;
+    border-bottom: 1px solid var(--site-rule);
     padding: 21px 0;
 }
 
 .feature-number {
     padding-top: 4px;
-    color: #3f7a35;
+    color: var(--site-accent);
     font-size: 11px;
     font-weight: 800;
 }
 
 .feature-item h3 {
     margin: 0;
-    color: #25392d;
+    color: var(--site-ink);
     font-size: 21px;
     font-weight: 700;
 }
@@ -357,13 +408,13 @@ input {
 .feature-item p {
     max-width: 470px;
     margin: 6px 0 0;
-    color: #5f6b62;
+    color: var(--site-muted);
     font-size: 13px;
     line-height: 1.6;
 }
 
 .feature-arrow {
-    color: #657b54;
+    color: var(--site-olive);
     font-size: 18px;
 }
 
@@ -401,17 +452,17 @@ input {
 .site-home-page .max-w-md > div,
 .site-profile-page .max-w-sm > div.bg-spotify-card {
     width: min(100%, 440px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--site-rule);
     box-shadow: 0 24px 70px rgba(7, 22, 15, 0.22);
     padding: 36px;
     border-radius: 24px;
-    background: #fff;
+    background: var(--site-paper);
 }
 
 .site-auth-page .auth-kicker,
 .site-account-page .auth-kicker {
     margin: 0 0 9px;
-    color: #71834e;
+    color: var(--site-olive);
     font-size: 10px;
     letter-spacing: 1.1px;
     text-align: center;
@@ -419,37 +470,37 @@ input {
 
 .site-auth-page h2.text-white {
     margin-bottom: 26px;
-    color: #20362a !important;
+    color: var(--site-ink) !important;
     font-size: 31px;
     font-weight: 700;
     text-align: center;
 }
 
 .site-auth-page label {
-    color: #4d5d52;
+    color: var(--site-muted);
 }
 
 /* Do not add Bootstrap's text-white to these inputs: it is !important and hides what is typed. */
 .site-auth-page input,
 .site-profile-page input {
     min-height: 45px;
-    border: 1px solid #cfd7ce;
-    background: #fff;
-    color: #1e3026;
+    border: 1px solid var(--site-edge);
+    background: var(--site-paper);
+    color: var(--site-ink);
     border-radius: 12px;
 }
 
 .site-auth-page input:focus,
 .site-profile-page input:focus {
     outline: none;
-    border-color: #627e4a;
+    border-color: var(--site-olive);
     box-shadow: 0 0 0 3px rgba(112, 140, 79, 0.14);
 }
 
 .site-auth-page button,
 .site-account-page > div button {
     border: 0;
-    background: #1f3a27;
+    background: var(--site-button);
     color: #fff;
     font-weight: 700;
     border-radius: 999px;
@@ -457,7 +508,7 @@ input {
 
 .site-auth-page button:hover,
 .site-account-page > div button:hover {
-    background: #2f5239;
+    background: var(--site-button-hover);
     color: #fff;
 }
 
@@ -480,31 +531,31 @@ input {
     inset: 1px 1px 1px auto;
     width: 62px;
     background: transparent;
-    color: #35543a;
+    color: var(--site-link);
     font-size: 13px;
 }
 
 .site-auth-page .password-field button:hover {
-    background: #e8f8e0;
-    color: #20362a;
+    background: var(--site-tint);
+    color: var(--site-ink);
 }
 
 .site-auth-page .auth-forgot-link {
     display: inline-block;
-    color: #35543a;
+    color: var(--site-link);
     font-size: 13px;
     font-weight: 700;
 }
 
 .auth-note {
     margin: 0;
-    color: #4d5d52;
+    color: var(--site-muted);
     font-size: 14px;
 }
 
 .auth-error {
     margin: 8px 0 0;
-    color: #a3321f;
+    color: var(--site-danger);
     font-size: 14px;
 }
 
@@ -533,11 +584,11 @@ input {
 }
 
 .site-auth-page > div > p:last-child {
-    color: #718078;
+    color: var(--site-muted);
 }
 
 .site-auth-page > div > p:last-child a {
-    color: #35543a;
+    color: var(--site-link);
 }
 
 .site-auth-page .auth-inline-action {
@@ -547,15 +598,15 @@ input {
     min-height: 36px;
     margin-left: 7px;
     padding: 0 12px;
-    border: 1px solid #8b9b81;
-    color: #294732 !important;
+    border: 1px solid var(--site-olive);
+    color: var(--site-link) !important;
     font-weight: 700;
     text-decoration: none;
     border-radius: 999px;
 }
 
 .site-auth-page .auth-inline-action:hover {
-    background: #e8f8e0;
+    background: var(--site-tint);
 }
 
 .site-account-page {
@@ -563,23 +614,23 @@ input {
 }
 
 .site-profile-page h1 {
-    color: #20362a !important;
+    color: var(--site-ink) !important;
     font-weight: 700;
 }
 
 .site-profile-page .text-spotify-muted {
-    color: #6e7b72 !important;
+    color: var(--site-muted) !important;
 }
 
 .site-profile-page .text-white {
-    color: #25382d !important;
+    color: var(--site-ink) !important;
 }
 
 .site-profile-page .max-w-sm {
     width: min(100%, 440px);
     padding: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.84);
-    background: #fff;
+    border: 1px solid var(--site-rule);
+    background: var(--site-paper);
     box-shadow: 0 24px 70px rgba(7, 22, 15, 0.22);
     border-radius: 24px;
 }
@@ -628,14 +679,14 @@ input {
 .avatar-upload {
     position: relative;
     border-radius: 999px;
-    background: #1f3a27;
+    background: var(--site-button);
     color: #fff;
     cursor: pointer;
     font-weight: 700;
 }
 
 .avatar-upload:hover {
-    background: #2f5239;
+    background: var(--site-button-hover);
 }
 
 .avatar-upload:focus-within {
@@ -644,13 +695,13 @@ input {
 }
 
 .site-profile-page .bg-spotify-card {
-    border: 1px solid #dce2da;
+    border: 1px solid var(--site-rule);
     border-radius: 16px;
-    background: #fff;
+    background: var(--site-paper);
 }
 
 .site-profile-page .border-t {
-    border-color: #e1e6df !important;
+    border-color: var(--site-rule) !important;
 }
 
 .site-account-page .profile-skill-picker {
@@ -662,33 +713,33 @@ input {
 
 .site-account-page > div .profile-skill-picker button {
     min-height: 38px;
-    border: 1px solid #cfd7ce;
-    background: #f6f8f4;
-    color: #25382d;
+    border: 1px solid var(--site-edge);
+    background: var(--site-soft);
+    color: var(--site-ink);
     font-size: 13px;
     font-weight: 600;
 }
 
 .site-account-page > div .profile-skill-picker button:hover {
-    border-color: #1f3a27;
-    background: #e8f8e0;
-    color: #20362a;
+    border-color: var(--site-button);
+    background: var(--site-tint);
+    color: var(--site-ink);
 }
 
 .site-account-page > div .profile-skill-picker button.is-active {
-    border-color: #1f3a27;
-    background: #1f3a27;
+    border-color: var(--site-button);
+    background: var(--site-button);
     color: #9af078;
 }
 
 .site-profile-page .fixed > div {
     border-radius: 24px;
-    background: #fff;
+    background: var(--site-paper);
 }
 
 .site-home-dashboard {
     min-height: calc(100vh - 68px);
-    background: #fff;
+    background: var(--site-paper);
     color: var(--site-ink);
     padding: 58px 24px 80px;
 }
@@ -703,13 +754,13 @@ input {
     align-items: end;
     justify-content: space-between;
     gap: 28px;
-    border-bottom: 1px solid #e3e8e2;
+    border-bottom: 1px solid var(--site-rule);
     padding-bottom: 28px;
 }
 
 .dashboard-kicker {
     margin: 0 0 9px;
-    color: #70834e;
+    color: var(--site-olive);
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1px;
@@ -719,7 +770,7 @@ input {
 .dashboard-heading h1,
 .dashboard-section-heading h2 {
     margin: 0;
-    color: #21362b;
+    color: var(--site-ink);
     font-weight: 700;
 }
 
@@ -733,7 +784,7 @@ input {
 .dashboard-summary {
     max-width: 560px;
     margin: 11px 0 0;
-    color: #5f6b62;
+    color: var(--site-muted);
     font-size: 14px;
     line-height: 1.6;
 }
@@ -746,7 +797,7 @@ input {
     gap: 22px;
     min-height: 46px;
     padding: 0 20px;
-    background: #1f3a27;
+    background: var(--site-button);
     color: #fff;
     font-size: 12px;
     font-weight: 700;
@@ -755,7 +806,7 @@ input {
 }
 
 .dashboard-primary-link:hover {
-    background: #2f5239;
+    background: var(--site-button-hover);
     color: #fff;
 }
 
@@ -772,8 +823,8 @@ input {
     align-items: start;
     gap: 12px;
     min-height: 118px;
-    border: 1px solid #e3e8e2;
-    background: #fff;
+    border: 1px solid var(--site-rule);
+    background: var(--site-paper);
     padding: 17px 16px;
     color: inherit;
     text-decoration: none;
@@ -782,13 +833,13 @@ input {
 }
 
 .dashboard-tool:hover {
-    border-color: var(--site-forest);
-    background: #fff;
+    border-color: var(--site-link);
+    background: var(--site-paper);
     color: inherit;
 }
 
 .dashboard-tool-number {
-    color: #3f7a35;
+    color: var(--site-accent);
     font-size: 10px;
     font-weight: 800;
     padding-top: 2px;
@@ -797,7 +848,7 @@ input {
 .dashboard-tool strong,
 .dashboard-saved-row strong {
     display: block;
-    color: #263a2e;
+    color: var(--site-ink);
     font-size: 18px;
     font-weight: 700;
 }
@@ -806,13 +857,13 @@ input {
 .dashboard-saved-row small {
     display: block;
     margin-top: 5px;
-    color: #5f6b62;
+    color: var(--site-muted);
     font-size: 11px;
     line-height: 1.5;
 }
 
 .dashboard-tool-arrow {
-    color: #70834e;
+    color: var(--site-olive);
     font-size: 16px;
 }
 
@@ -837,15 +888,15 @@ input {
     min-width: 34px;
     height: 34px;
     place-items: center;
-    background: #e8f8e0;
-    color: #34513b;
+    background: var(--site-tint);
+    color: var(--site-link);
     font-size: 12px;
     font-weight: 800;
     border-radius: 999px;
 }
 
 .dashboard-saved-list {
-    border-top: 1px solid #e3e8e2;
+    border-top: 1px solid var(--site-rule);
 }
 
 .dashboard-saved-row {
@@ -854,14 +905,14 @@ input {
     align-items: center;
     gap: 16px;
     min-height: 92px;
-    border-bottom: 1px solid #e3e8e2;
+    border-bottom: 1px solid var(--site-rule);
     color: inherit;
     text-decoration: none;
     padding: 12px 0;
 }
 
 .dashboard-saved-row:hover strong {
-    color: #5b7443;
+    color: var(--site-olive);
 }
 
 .dashboard-saved-row .resort-photo {
@@ -873,7 +924,7 @@ input {
 .dashboard-empty a {
     display: inline-block;
     margin-top: 15px;
-    color: #34543c;
+    color: var(--site-link);
     font-size: 12px;
     font-weight: 700;
     text-decoration: underline;
@@ -882,8 +933,8 @@ input {
 
 .dashboard-empty,
 .dashboard-feedback {
-    border-top: 1px solid #e3e8e2;
-    color: #5f6b62;
+    border-top: 1px solid var(--site-rule);
+    color: var(--site-muted);
     font-size: 13px;
     padding: 20px 0;
 }
@@ -926,7 +977,7 @@ input {
     }
 
     .site-nav-actions {
-        gap: 0;
+        gap: 8px;
         min-width: 0;
     }
 
@@ -943,6 +994,11 @@ input {
 
     .site-nav-action {
         display: none;
+    }
+
+    .theme-toggle {
+        width: 34px;
+        height: 34px;
     }
 
     .landing-hero {
@@ -1056,5 +1112,12 @@ input {
 
     .dashboard-section-heading h2 {
         font-size: 28px;
+    }
+}
+
+/* Small phones: the round logo stands in for the name so the links fit. */
+@media (max-width: 430px) {
+    .site-brand span:last-child {
+        display: none;
     }
 }

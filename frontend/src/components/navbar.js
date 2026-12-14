@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import getUserInfo from "../utilities/decodeJwt";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   // Re-read the token on every navigation so the nav reflects sign-in/sign-out.
@@ -25,6 +26,7 @@ export default function Navbar() {
             ? <Link to="/privateUserProfile" className="site-nav-signin">{user.username}</Link>
             : <Link to="/login" className="site-nav-signin">Sign in</Link>}
           <Link to="/resorts" className="site-nav-action">Find a resort <span aria-hidden="true">↗</span></Link>
+          <ThemeToggle />
         </div>
       </div>
     </nav>
